@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.coverage
+backend/.venv/
+
+# Node
+frontend/node_modules/
+frontend/dist/
+
+# Data: the raw datasets (Kaggle CSV, HC3) are large and re-downloadable (see README); the trained model.json and model.joblib ARE committed
+backend/data/raw/
+
+# Notebook checkpoints
+.ipynb_checkpoints/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

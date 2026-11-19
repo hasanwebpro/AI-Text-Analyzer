@@ -1,0 +1,9 @@
+Flask==3.1.*
+flask-cors==5.*
+numpy>=2.0
+scipy>=1.14
+pandas>=2.2
+pypdf>=5
+python-docx>=1.1
+scikit-learn>=1.9,<1.10  # the saved trees (models/model.joblib) can only be read by the version that wrote them
+joblib>=1.3

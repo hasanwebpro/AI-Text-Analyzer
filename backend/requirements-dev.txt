@@ -1,0 +1,11 @@
+-r requirements.txt
+pytest>=8
+pytest-cov>=5
+ruff>=0.6
+# only to rebuild the notebook (notebooks/build_notebook.py)
+nbformat>=5
+nbclient>=0.10
+ipykernel>=6
+matplotlib>=3.8
+# only to read the llm-generated-texts parquet file when training
+pyarrow>=15

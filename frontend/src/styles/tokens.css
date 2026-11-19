@@ -1,0 +1,52 @@
+/* Colour, shape and type tokens. The palette and the Material-style shapes come from the FYP prototype;
+   everything built on them (layouts, charts, components) is specific to this project.
+   Meaning is fixed across the whole app: blue = human-written, purple = AI-generated. */
+:root {
+  --canvas: #f2f4f7;
+  --surface: #ffffff;
+  --surface-low: #f7f8fa;
+  --surface-mid: #f0f2f5;
+  --surface-high: #e4e6eb;
+  --line: #ced0d4;
+  --line-soft: rgba(16, 24, 40, 0.09);
+
+  --ink: #050505;
+  --ink-soft: #4a4e54;
+  --ink-faint: #62666c;
+
+  --human: #0866ff;
+  --human-text: #0653d8;
+  --human-wash: #d9e6ff;
+  --human-ink: #0a2a66;
+  --ai: #7f2bd1;
+  --ai-wash: #f1e4ff;
+  --ai-ink: #2d0059;
+  --unsure: #62666c;
+  --unsure-wash: #e9ebef;
+
+  --warn: #8a5300;
+  --warn-wash: #fff1db;
+  --warn-ink: #3e2400;
+  --error: #c5221f;
+  --error-wash: #fdecea;
+  --error-ink: #5c0b09;
+  --ok: #137333;
+  --ok-wash: #e3f4e8;
+
+  --brand-crimson: #d7264f;
+  --brand-gold: #f59e2b;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  --elev-1: 0 1px 2px rgba(16, 24, 40, 0.12), 0 3px 10px rgba(16, 24, 40, 0.07);
+  --elev-2: 0 2px 6px 2px rgba(16, 24, 40, 0.1), 0 1px 2px rgba(16, 24, 40, 0.12);
+
+  --font: "Roboto", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  --font-mono: "Roboto Mono", Consolas, monospace;
+
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --content-max: 1240px;
+}
