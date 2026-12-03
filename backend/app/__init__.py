@@ -1,6 +1,9 @@
-"""Application factory for the AI Text Analyzer API.
+"""Application factory for the AI Text Analyzer API. The folder map is in app/README.md.
 
-Flask is imported inside ``create_app`` so that ``app.stats`` (the statistics code) can be used on its own,
+SOLID: Dependency Inversion. This is the "composition root": the one place that builds the concrete objects (model
+store, analyzer, rate limiter) and hands them to the code that uses them.
+
+Flask is imported inside ``create_app`` so that the statistics and machine-learning packages can be used on their own,
 for example from the Jupyter notebook, without Flask installed.
 """
 
@@ -16,6 +19,7 @@ if TYPE_CHECKING:
 
 
 def create_app(settings: Settings | None = None) -> Flask:
+    """Builds the web server: settings, the model, security and routes are plugged together here."""
     from flask import Flask
     from flask_cors import CORS
 

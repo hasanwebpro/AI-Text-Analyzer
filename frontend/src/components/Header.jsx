@@ -1,3 +1,17 @@
+import { useEffect, useState } from "react";
+
+/** True once the page has moved down. The bar then rises above the content it covers. */
+function useScrolled() {
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const update = () => setScrolled(window.scrollY > 0);
+    update(); // the page may already be scrolled when this appears
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, []);
+  return scrolled;
+}
+
 /** Two overlapping distributions: the whole project in one mark. */
 function BrandMark() {
   return (
@@ -8,23 +22,21 @@ function BrandMark() {
   );
 }
 
-/** On the results screen the header offers shortcuts down the page and a way back to a fresh start. */
+/**
+ * MATERIAL: the "top app bar". Flat at the top of the page, raised (shadow = elevation) once you scroll.
+ * On the results screen it also offers a way back to a fresh start.
+ */
 export default function Header({ phase, onNew }) {
+  const scrolled = useScrolled();
   return (
-    <header className="topbar">
+    <header className={scrolled ? "topbar topbar-scrolled" : "topbar"}>
       <div className="topbar-inner">
         <button type="button" className="brand" onClick={onNew} aria-label="AI Text Analyzer, start over">
           <BrandMark />
           <span>AI Text Analyzer</span>
         </button>
         {phase === "results" ? (
-          <nav aria-label="On this page" className="topnav">
-            <a href="#highlights">Highlights</a>
-            <a href="#how-it-works">Statistics</a>
-            <a href="#accuracy">Accuracy</a>
-            <a href="#labs">Math labs</a>
-            <button type="button" className="btn-secondary btn-small" onClick={onNew}>New analysis</button>
-          </nav>
+          <button type="button" className="btn-secondary btn-small" onClick={onNew}>New analysis</button>
         ) : null}
       </div>
     </header>

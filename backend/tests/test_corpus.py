@@ -5,7 +5,7 @@ import json
 import pandas as pd
 import pytest
 
-from app.training.corpus import build_corpus, clean_hc3_text, load_hc3
+from app.preprocessing.corpus import build_corpus, clean_hc3_text, load_hc3
 
 LONG_H = "I really do not like how this works at all and honestly the whole thing feels a bit silly to me when you think about it."
 LONG_C = "There are several important factors to consider when evaluating this topic, and each of them plays a significant role in the outcome."
@@ -111,7 +111,7 @@ def test_it_needs_at_least_one_source(tmp_path):
 
 
 # ---------------------------------------------------------------- the LLM-generated essays, news and stories
-from app.training.corpus import LLMGEN_MODELS, clean_llmgen_text, load_llmgen  # noqa: E402
+from app.preprocessing.corpus import LLMGEN_MODELS, clean_llmgen_text, load_llmgen  # noqa: E402
 
 GOOD_AI = "The committee announced that the new policy will take effect next month, and officials expect the change to benefit local residents greatly."
 GOOD_HUMAN = "Honestly nobody on the street seemed to know what the committee had decided, and the few who did were not especially pleased about it."

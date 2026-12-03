@@ -106,7 +106,7 @@ imp_text = ", ".join(f"{INFO[r['feature']]['label'].lower()} {r['auc_drop']:.3f}
 nb, qd, bo = mc["naive_bayes"], mc["qda"], mc["boosted"]
 ab = gaps.get("kaggle-abstracts", (0, 0))
 
-doc = f"""# How the statistics work: an explainer for presenting to your teacher
+doc = f"""# How the statistics work
 
 Every number below comes from the real trained model (`backend/models/model.json`), and this file is generated from it (`docs/generate_explainer.py`), so the numbers cannot drift. The model was trained on three public datasets: the Kaggle *AI and Human Text Dataset* of academic abstracts, *HC3* (answers by people and by ChatGPT) and *llm-generated-texts* (essays, news and stories by people, and by newer AI models). The same numbers appear on the results screen of the app, and the notebook `notebooks/AI_Text_Analyzer_ML_Lifecycle.ipynb` reproduces them step by step (its stage 15 checks that it learns the same model).
 
@@ -170,7 +170,7 @@ Let **A** = "passage is AI", **F** = "a measurement is above a cut-off".
 P(A | F) = P(F | A) · P(A) / P(F),     P(F) = P(F|A)·P(A) + P(F|not A)·P(not A)
 ```
 
-For the measurement with the clearest gap, {INFO[top]['label'].lower()} (cut-off {b['cutoff']:.4f}, the midpoint of the group means), on the study passages: P(F | A) = {b['p_f_given_a']:.3f}, P(F | not A) = {b['p_f_given_not_a']:.3f}, P(A) = {b['prior_a']:.3f} → P(F) = {b['p_f']:.3f} → **P(A | F) = {b['posterior']:.3f}**. Counting directly ("AI passages above the cut-off ÷ all passages above it") gives {b['direct_posterior']:.3f}: two routes, one answer. The **Bayes calculator** on the page reproduces the proposal's example (0.70).
+For the measurement with the clearest gap, {INFO[top]['label'].lower()} (cut-off {b['cutoff']:.4f}, the midpoint of the group means), on the study passages: P(F | A) = {b['p_f_given_a']:.3f}, P(F | not A) = {b['p_f_given_not_a']:.3f}, P(A) = {b['prior_a']:.3f} → P(F) = {b['p_f']:.3f} → **P(A | F) = {b['posterior']:.3f}**. Counting directly ("AI passages above the cut-off ÷ all passages above it") gives {b['direct_posterior']:.3f}: two routes, one answer. The proposal's own example gives 0.70 with the same function.
 
 ## 5. The score: boosted trees, explained by Shapley values
 
@@ -240,7 +240,7 @@ Three models, all scored by **{mc['cv_folds']}-fold cross-validation on whole st
 - **The honest reading.** About 1 human text in {round(1 / max(1 - t['specificity'], 0.001))} is wrongly flagged as AI overall, which is the costly mistake. The weakest kinds are {kind(weakest_seen[0]).lower()} ({pct(bal(by[weakest_seen[0]]))} balanced) and {kind(weakest_seen[1]).lower()} ({pct(bal(by[weakest_seen[1]]))}); human texts are cleared least often in {kind(lowest_spec).lower()} ({pct(by[lowest_spec]['specificity'])}), where formal human writing shares the measured habits of AI text. On a kind of writing the model never studied it averages **{pct(unseen_mean)}** (against {pct(seen_mean)} when each kind was studied), and for {kind(worst_unseen).lower()} it is {pct(bal(un[worst_unseen]))}{', no better than a coin toss' if bal(un[worst_unseen]) < 0.55 else ''}{', with an AUC of ' + format(un[worst_unseen]['auc'], '.2f') + ', below 0.5, so the ranking is reversed: what marks AI in one kind of writing marks human in another' if un[worst_unseen]['auc'] < 0.5 else ''}. That is the sampling-bias cost, measured.
 - **Permutation importance** (shuffle one measurement among the {num(lm['n'])} test passages and see how far the AUC falls from {m['importance']['baseline']['auc']:.3f}): {imp_text}.
 
-## Limits to state (before your teacher finds them)
+## Limits
 
 1. **{len(kinds)} kinds of writing.** Emails, chat messages and social posts are not in the study set, so scores for them deserve less trust, in both directions. More varied data, not a cleverer model, is the cure.
 2. **The AI texts come from particular systems at particular times** (ChatGPT in late 2022; five models in 2024). Later models write differently, and AI text written in the first person, or edited by a person afterwards, is likely to be missed.
@@ -251,7 +251,7 @@ Three models, all scored by **{mc['cv_folds']}-fold cross-validation on whole st
 7. **English only.** If fewer than 60% of a text's words are ones the model has counted (English text scores 82% to 100%, other languages and gibberish 0% to 36%), the text is not judged: the verdict is always "Can't tell", with a note.
 8. The score is an estimate, never proof, and must not be used alone to accuse anyone.
 
-## Questions your teacher might ask
+## Common questions
 
 **Why Welch's t-test?** The ordinary test assumes equal variances. AI passages are often steadier or more erratic, and Welch's test stays valid without that assumption.
 
@@ -277,21 +277,23 @@ Three models, all scored by **{mc['cv_folds']}-fold cross-validation on whole st
 
 ## Where each idea lives
 
+Code paths are inside `backend/app/`.
+
 | Idea | In the app | Code | Notebook stage |
 |---|---|---|---|
-| Passages, measurements | Statistics steps 1 and 2 | `app/stats/passages.py`, `text_features.py`, `word_model.py` | 6 |
-| Everyday-word evidence (Bayes on words) | Everyday words card, step 5 | `word_evidence.py`, `word_tables.py` | 6, 9 |
-| Descriptive statistics | step 3 | `descriptive.py` | 7 |
-| Welch, CI, Cohen's d, Holm | step 4 | `hypothesis.py`, `multiple_testing.py` | 8 |
-| Bayes' theorem | step 5 and the Bayes calculator | `bayes.py` | 9 |
-| Naive Bayes, full-covariance model, AIC/BIC, fits | step 6 | `naive_bayes.py`, `multivariate.py`, `distributions.py` | 10 |
-| Boosted trees, Shapley values | step 6, Evidence Ledger, passage explanations | `boosted.py` | 10, 12 |
-| Calibration | step 7 | `calibration.py` | 11 |
-| Scoring, interval | verdict card | `scoring.py` | 12 |
-| Confusion matrix, ROC/AUC, bootstrap | step 7 | `evaluation.py` | 13 |
-| Per kind and never-studied evaluation, permutation importance | step 7 | `training/pipeline.py` | 14 |
-| Cleaning the datasets | step 1 | `training/corpus.py` | 4 |
-| CLT and power demos | Play with the math | `simulation.py` | n/a |
+| Passages, measurements | Statistics steps 1 and 2 | `features/passages.py`, `text_features.py`, `catalog.py`, `word_model.py` | 6 |
+| Everyday-word evidence (Bayes on words) | Everyday words card, step 5 | `features/word_evidence.py`, `word_tables.py` | 6, 9 |
+| Descriptive statistics | step 3 | `analysis/descriptive.py` | 7 |
+| Welch, CI, Cohen's d, Holm | step 4 | `analysis/hypothesis.py`, `multiple_testing.py` | 8 |
+| Bayes' theorem | step 5 | `analysis/bayes.py` | 9 |
+| Naive Bayes, full-covariance model, AIC/BIC, fits | step 6 | `classifiers/naive_bayes.py`, `gaussian_qda.py`, `analysis/distributions.py` | 10 |
+| Boosted trees, Shapley values | step 6, Evidence Ledger, passage explanations | `classifiers/boosted_trees.py` | 10, 12 |
+| Calibration | step 7 | `evaluation/calibration.py` | 11 |
+| Scoring, interval | verdict card | `inference/scoring.py` | 12 |
+| Confusion matrix, ROC/AUC, bootstrap | step 7 | `evaluation/metrics.py` | 13 |
+| Per kind and never-studied evaluation, permutation importance | step 7 | `training/holdout.py` | 14 |
+| Cleaning the datasets | step 1 | `preprocessing/corpus.py` | 4 |
+| CLT and power simulations | web API only | `analysis/simulation.py` | n/a |
 
 Each function is tested against a hand-worked example or SciPy.
 """
@@ -306,7 +308,7 @@ Generated from the trained model by `docs/generate_explainer.py`, so the numbers
 
 1. Double-click `run.bat`. The browser opens on the app. If the page says the server is not running, close the black window and run it again.
 2. Open `notebooks/AI_Text_Analyzer_ML_Lifecycle.ipynb` in Anaconda. It already contains its outputs, so you can show it without running anything.
-3. Keep `docs/STATISTICS-EXPLAINED.md` open: it has the answers to the questions a teacher may ask.
+3. Keep `docs/STATISTICS-EXPLAINED.md` open: it has the answers to common questions.
 
 ## 1. The question (30 seconds)
 
@@ -317,16 +319,16 @@ Generated from the trained model by `docs/generate_explainer.py`, so the numbers
 1. Click **a ChatGPT answer**, then **Analyze**. The ring walks through the real stages (passages, {n_feat} measurements, comparison, evidence, calibration), and the finished card shows how long each really took on the server.
 2. **The verdict:** {pct(ai_r['score']['probability_ai'], 0)} chance of AI ("{ai_r['score']['verdict_label']}"). Say: "on {num(t['n'])} texts it had never seen it was right {pct(cm['accuracy'], 0)} of the time." *Statistics link: calibration.* When it says 70%, about 70% of such texts really are AI (expected calibration error {cal['test_after']['ece']:.3f}).
 3. **Where it looks AI:** click a highlighted passage. "Each stretch of about 40 words is scored on its own, and this panel is the evidence behind this passage alone." *Statistics link: the length confound.* Human abstracts average {ab[0]:.0f} words and AI abstracts {ab[1]:.0f}, so scoring whole texts would partly measure length.
-4. **Why this score:** "The score is built like a bank balance. It starts from a typical passage ({sgn(e_ai['baseline_log_odds'], 2)} log-odds), each measurement adds or removes evidence, and the total is {sgn(e_ai['posterior_log_odds'], 2)}." Open **Show the arithmetic**. *Statistics link: log-odds add up, and Shapley values make each measurement's share add up exactly.*
+4. Press **Show the math behind this score**. **Why this score:** "The score is built like a bank balance. It starts from a typical passage ({sgn(e_ai['baseline_log_odds'], 2)} log-odds), each measurement adds or removes evidence, and the total is {sgn(e_ai['posterior_log_odds'], 2)}." Open **Show the arithmetic**. *Statistics link: log-odds add up, and Shapley values make each measurement's share add up exactly.*
 5. **Everyday words:** "This is Bayes' theorem on words, the method Mosteller and Wallace used in 1964 to decide who wrote the disputed Federalist Papers."
 6. Click **New analysis**, then **a person's answer**: {pct(hu_r['score']['probability_ai'], 0)} chance of AI ("{hu_r['score']['verdict_label']}"). Same machinery, opposite answer.
 7. Paste a few sentences (at least 20 words) in another language, such as Urdu or Spanish. The app says "Can't tell" and explains why: it has only studied English, so it refuses to guess. That honesty is a feature.
 
-## 3. The statistics behind it (three minutes; scroll down the same page)
+## 3. The statistics behind it (three minutes; same page, further down)
 
 - **1 The data:** {num(c['rows_out'])} texts from {len(kinds)} kinds of writing, split 80/20 *before* anything was learned. *Stratified random sampling.*
 - **4 Do the groups differ?** Only {n_med} of {n_feat} gaps is medium or large (Cohen's d), although {n_sig} are "statistically significant": significance is cheap with {num(sp['train_rows'])} passages. {n_feat} tests at 5% would give a {fw * 100:.0f}% chance of a false alarm, so the p-values are Holm-corrected. Then show the colour grid: **{len(flips)} of the {n_feat} measurements point the opposite way in different kinds of writing.**
-- **5 Bayes:** the worked equation with real numbers, and the Bayes calculator under **Play with the math** (the proposal's example gives 0.70).
+- **5 Bayes:** the worked equation with real numbers (the proposal's example gives 0.70).
 - **6 Combining the measurements:** the proposal's Naive Bayes manages {pct(nb['cv_accuracy'], 0)} here and the boosted trees {pct(bo['cv_accuracy'], 0)} on the same texts, because one bell curve per group cannot say "this means the opposite in another kind of writing". "We tested the proposal's model first, and kept it as the baseline."
 - **7 How accurate is it?** Per kind of writing, then the honest chart: on a kind it **never studied** the average falls from {pct(seen_mean, 0)} to {pct(unseen_mean, 0)}, and for {kind(worst_unseen).lower()} it is {pct(bal(un[worst_unseen]), 0)}, a coin toss. *Sampling bias, measured.*
 
@@ -342,7 +344,7 @@ The score is an estimate, never proof. It is weakest on formal human writing (on
 
 - **The page says the server is not running:** run `run.bat` again, or `python run.py` in the `backend` folder.
 - **No internet or no time to run anything:** the notebook and `docs/STATISTICS-EXPLAINED.md` contain every number and chart.
-- **A teacher asks "why not just use X?":** see "Questions your teacher might ask" in the explainer.
+- **"Why not just use X?":** see "Common questions" in the explainer.
 """
 (PROJECT / "docs" / "DEMO-SCRIPT.md").write_text(demo, encoding="utf-8")
 print("written", len(demo), "characters (demo script)")

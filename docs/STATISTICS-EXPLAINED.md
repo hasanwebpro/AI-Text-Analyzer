@@ -1,4 +1,4 @@
-# How the statistics work: an explainer for presenting to your teacher
+# How the statistics work
 
 Every number below comes from the real trained model (`backend/models/model.json`), and this file is generated from it (`docs/generate_explainer.py`), so the numbers cannot drift. The model was trained on three public datasets: the Kaggle *AI and Human Text Dataset* of academic abstracts, *HC3* (answers by people and by ChatGPT) and *llm-generated-texts* (essays, news and stories by people, and by newer AI models). The same numbers appear on the results screen of the app, and the notebook `notebooks/AI_Text_Analyzer_ML_Lifecycle.ipynb` reproduces them step by step (its stage 15 checks that it learns the same model).
 
@@ -79,7 +79,7 @@ Let **A** = "passage is AI", **F** = "a measurement is above a cut-off".
 P(A | F) = P(F | A) · P(A) / P(F),     P(F) = P(F|A)·P(A) + P(F|not A)·P(not A)
 ```
 
-For the measurement with the clearest gap, everyday-word evidence (cut-off 0.0024, the midpoint of the group means), on the study passages: P(F | A) = 0.599, P(F | not A) = 0.300, P(A) = 0.510 → P(F) = 0.453 → **P(A | F) = 0.675**. Counting directly ("AI passages above the cut-off ÷ all passages above it") gives 0.675: two routes, one answer. The **Bayes calculator** on the page reproduces the proposal's example (0.70).
+For the measurement with the clearest gap, everyday-word evidence (cut-off 0.0024, the midpoint of the group means), on the study passages: P(F | A) = 0.599, P(F | not A) = 0.300, P(A) = 0.510 → P(F) = 0.453 → **P(A | F) = 0.675**. Counting directly ("AI passages above the cut-off ÷ all passages above it") gives 0.675: two routes, one answer. The proposal's own example gives 0.70 with the same function.
 
 ## 5. The score: boosted trees, explained by Shapley values
 
@@ -162,7 +162,7 @@ Three models, all scored by **5-fold cross-validation on whole study texts** (ea
 - **The honest reading.** About 1 human text in 8 is wrongly flagged as AI overall, which is the costly mistake. The weakest kinds are student essays (70.5% balanced) and computer-science wiki (75.2%); human texts are cleared least often in student essays (48.0%), where formal human writing shares the measured habits of AI text. On a kind of writing the model never studied it averages **68.4%** (against 85.9% when each kind was studied), and for academic abstracts it is 48.1%, no better than a coin toss, with an AUC of 0.46, below 0.5, so the ranking is reversed: what marks AI in one kind of writing marks human in another. That is the sampling-bias cost, measured.
 - **Permutation importance** (shuffle one measurement among the 17,526 test passages and see how far the AUC falls from 0.822): everyday-word evidence 0.095, word length 0.044, commas 0.040, sentence length 0.037, first person 0.031, word surprise 0.026.
 
-## Limits to state (before your teacher finds them)
+## Limits
 
 1. **9 kinds of writing.** Emails, chat messages and social posts are not in the study set, so scores for them deserve less trust, in both directions. More varied data, not a cleverer model, is the cure.
 2. **The AI texts come from particular systems at particular times** (ChatGPT in late 2022; five models in 2024). Later models write differently, and AI text written in the first person, or edited by a person afterwards, is likely to be missed.
@@ -173,7 +173,7 @@ Three models, all scored by **5-fold cross-validation on whole study texts** (ea
 7. **English only.** If fewer than 60% of a text's words are ones the model has counted (English text scores 82% to 100%, other languages and gibberish 0% to 36%), the text is not judged: the verdict is always "Can't tell", with a note.
 8. The score is an estimate, never proof, and must not be used alone to accuse anyone.
 
-## Questions your teacher might ask
+## Common questions
 
 **Why Welch's t-test?** The ordinary test assumes equal variances. AI passages are often steadier or more erratic, and Welch's test stays valid without that assumption.
 
@@ -199,20 +199,22 @@ Three models, all scored by **5-fold cross-validation on whole study texts** (ea
 
 ## Where each idea lives
 
+Code paths are inside `backend/app/`.
+
 | Idea | In the app | Code | Notebook stage |
 |---|---|---|---|
-| Passages, measurements | Statistics steps 1 and 2 | `app/stats/passages.py`, `text_features.py`, `word_model.py` | 6 |
-| Everyday-word evidence (Bayes on words) | Everyday words card, step 5 | `word_evidence.py`, `word_tables.py` | 6, 9 |
-| Descriptive statistics | step 3 | `descriptive.py` | 7 |
-| Welch, CI, Cohen's d, Holm | step 4 | `hypothesis.py`, `multiple_testing.py` | 8 |
-| Bayes' theorem | step 5 and the Bayes calculator | `bayes.py` | 9 |
-| Naive Bayes, full-covariance model, AIC/BIC, fits | step 6 | `naive_bayes.py`, `multivariate.py`, `distributions.py` | 10 |
-| Boosted trees, Shapley values | step 6, Evidence Ledger, passage explanations | `boosted.py` | 10, 12 |
-| Calibration | step 7 | `calibration.py` | 11 |
-| Scoring, interval | verdict card | `scoring.py` | 12 |
-| Confusion matrix, ROC/AUC, bootstrap | step 7 | `evaluation.py` | 13 |
-| Per kind and never-studied evaluation, permutation importance | step 7 | `training/pipeline.py` | 14 |
-| Cleaning the datasets | step 1 | `training/corpus.py` | 4 |
-| CLT and power demos | Play with the math | `simulation.py` | n/a |
+| Passages, measurements | Statistics steps 1 and 2 | `features/passages.py`, `text_features.py`, `catalog.py`, `word_model.py` | 6 |
+| Everyday-word evidence (Bayes on words) | Everyday words card, step 5 | `features/word_evidence.py`, `word_tables.py` | 6, 9 |
+| Descriptive statistics | step 3 | `analysis/descriptive.py` | 7 |
+| Welch, CI, Cohen's d, Holm | step 4 | `analysis/hypothesis.py`, `multiple_testing.py` | 8 |
+| Bayes' theorem | step 5 | `analysis/bayes.py` | 9 |
+| Naive Bayes, full-covariance model, AIC/BIC, fits | step 6 | `classifiers/naive_bayes.py`, `gaussian_qda.py`, `analysis/distributions.py` | 10 |
+| Boosted trees, Shapley values | step 6, Evidence Ledger, passage explanations | `classifiers/boosted_trees.py` | 10, 12 |
+| Calibration | step 7 | `evaluation/calibration.py` | 11 |
+| Scoring, interval | verdict card | `inference/scoring.py` | 12 |
+| Confusion matrix, ROC/AUC, bootstrap | step 7 | `evaluation/metrics.py` | 13 |
+| Per kind and never-studied evaluation, permutation importance | step 7 | `training/holdout.py` | 14 |
+| Cleaning the datasets | step 1 | `preprocessing/corpus.py` | 4 |
+| CLT and power simulations | web API only | `analysis/simulation.py` | n/a |
 
 Each function is tested against a hand-worked example or SciPy.

@@ -1,6 +1,8 @@
 """Errors as RFC 9457 problem details (Content-Type: application/problem+json).
 
 Every error type has a stable URI under ERROR_BASE; the catalogue is documented in docs/API.md.
+
+SOLID: Single Responsibility: one place turns errors into HTTP responses.
 """
 
 from __future__ import annotations
@@ -30,6 +32,7 @@ class Problem(Exception):
 
 
 def validation_problem(field: str, message: str) -> Problem:
+    """A "422 invalid input" error that names the wrong field (the caller raises it)."""
     return Problem(
         422,
         "validation-error",
@@ -49,6 +52,7 @@ def _problem_response(status: int, slug: str, title: str, detail: str, extra: di
 
 
 def register_error_handlers(app: Flask) -> None:
+    """SECURITY: every error becomes the same small JSON answer, with no internal details."""
     @app.errorhandler(Problem)
     def _handle_problem(exc: Problem) -> Response:
         return _problem_response(exc.status, exc.slug, exc.title, exc.detail, exc.extra)

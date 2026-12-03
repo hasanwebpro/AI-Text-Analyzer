@@ -1,4 +1,7 @@
-"""Runtime configuration, read from environment variables (never hard-coded secrets; there are none)."""
+"""Runtime configuration, read from environment variables (never hard-coded secrets; there are none).
+
+SOLID: configuration is kept apart from the code (environment variables), so settings change without edits.
+"""
 
 from __future__ import annotations
 
@@ -12,6 +15,7 @@ PROJECT_ROOT = BACKEND_ROOT.parent
 
 @dataclass(frozen=True)
 class Settings:
+    """All settings in one place; each can be changed with an AITA_* environment variable."""
     model_path: Path = BACKEND_ROOT / "models" / "model.json"
     # Browser origins allowed to call the API (the Vite dev server by default).
     cors_origins: tuple[str, ...] = ("http://localhost:5173", "http://127.0.0.1:5173")
@@ -24,6 +28,7 @@ class Settings:
 
     @classmethod
     def from_env(cls) -> Settings:
+        """Reads the environment variables, falling back to the defaults."""
         defaults = cls()
         dist = os.environ.get("AITA_FRONTEND_DIST", str(PROJECT_ROOT / "frontend" / "dist"))
         origins = os.environ.get("AITA_CORS_ORIGINS")

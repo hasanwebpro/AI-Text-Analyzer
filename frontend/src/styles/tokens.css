@@ -1,52 +1,104 @@
-/* Colour, shape and type tokens. The palette and the Material-style shapes come from the FYP prototype;
-   everything built on them (layouts, charts, components) is specific to this project.
-   Meaning is fixed across the whole app: blue = human-written, purple = AI-generated. */
+/* Design tokens, following Material Design 3. Every colour, shape, shadow, type size and motion value is defined here
+   once, so components never invent their own (consistency).
+
+   The palette comes from the FYP prototype. Meaning is fixed across the whole app:
+   blue (primary) = human-written, purple (tertiary) = AI-generated.
+
+   Material principle applied: "colour roles" (primary, on-primary, container, surface, outline, error) instead of raw
+   hex values in components. Each "on-" colour is readable on its matching background (contrast). */
 :root {
-  --canvas: #f2f4f7;
-  --surface: #ffffff;
-  --surface-low: #f7f8fa;
-  --surface-mid: #f0f2f5;
-  --surface-high: #e4e6eb;
-  --line: #ced0d4;
-  --line-soft: rgba(16, 24, 40, 0.09);
+  /* ---- colour roles ---- */
+  --md-primary: #0952d3;
+  --md-on-primary: #ffffff;
+  --md-primary-container: #d9e6ff;
+  --md-on-primary-container: #0a2a66;
+  --md-tertiary: #6a1cc0;
+  --md-tertiary-container: #f1e4ff;
+  --md-on-tertiary-container: #2d0059;
+  --md-error: #c5221f;
+  --md-error-container: #fdecea;
+  --md-on-error-container: #5c0b09;
+  --md-surface: #f5f6fa;
+  --md-surface-container-lowest: #ffffff;
+  --md-surface-container-low: #f7f8fa;
+  --md-surface-container: #eef0f4;
+  --md-surface-container-high: #e4e6eb;
+  --md-on-surface: #0b0c0f;
+  --md-on-surface-variant: #2b2f36;
+  --md-outline: #5b606a;
+  --md-outline-variant: #b7bdc8;
 
-  --ink: #050505;
-  --ink-soft: #4a4e54;
-  --ink-faint: #62666c;
+  /* ---- elevation levels (Material uses height to show what is above what) ---- */
+  --md-elevation-1: 0 1px 2px rgba(0, 0, 0, 0.14), 0 1px 3px 1px rgba(0, 0, 0, 0.07);
+  --md-elevation-2: 0 1px 2px rgba(0, 0, 0, 0.14), 0 2px 6px 2px rgba(0, 0, 0, 0.08);
+  --md-elevation-3: 0 4px 8px 3px rgba(0, 0, 0, 0.09), 0 1px 3px rgba(0, 0, 0, 0.16);
 
-  --human: #0866ff;
-  --human-text: #0653d8;
-  --human-wash: #d9e6ff;
-  --human-ink: #0a2a66;
-  --ai: #7f2bd1;
-  --ai-wash: #f1e4ff;
-  --ai-ink: #2d0059;
-  --unsure: #62666c;
+  /* ---- shape scale ---- */
+  --md-corner-extra-small: 4px;
+  --md-corner-small: 8px;
+  --md-corner-medium: 12px;
+  --md-corner-large: 16px;
+  --md-corner-extra-large: 28px;
+  --md-corner-full: 999px;
+
+  /* ---- type scale (Roboto): size / line height ---- */
+  --md-display: 700 clamp(2.25rem, 3.6vw, 3.5rem)/1.12 var(--font);
+  --md-headline: 500 1.75rem/2.25rem var(--font);
+  --md-title-large: 500 1.375rem/1.75rem var(--font);
+  --md-body-large: 400 1rem/1.5rem var(--font);
+  --md-label-large: 500 0.875rem/1.25rem var(--font);
+
+  /* ---- motion: movement explains what changed ---- */
+  --md-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+  --md-easing-emphasized: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --md-duration-short: 200ms;
+  --md-duration-medium: 350ms;
+
+  /* ---- state layers: how much of the content colour is laid over a component ---- */
+  --md-state-hover: 8%;
+  --md-state-pressed: 12%;
+
+  /* ---- names used by the project's components, mapped to the roles above ---- */
+  --canvas: var(--md-surface);
+  --surface: var(--md-surface-container-lowest);
+  --surface-low: var(--md-surface-container-low);
+  --surface-mid: var(--md-surface-container);
+  --surface-high: var(--md-surface-container-high);
+  --line: var(--md-outline-variant);
+  --line-soft: rgba(16, 24, 40, 0.18);
+  --ink: var(--md-on-surface);
+  --ink-soft: var(--md-on-surface-variant);
+  --ink-faint: #434952;
+  --human: var(--md-primary);
+  --human-text: #0646b5;
+  --human-wash: var(--md-primary-container);
+  --human-ink: var(--md-on-primary-container);
+  --ai: var(--md-tertiary);
+  --ai-wash: var(--md-tertiary-container);
+  --ai-ink: var(--md-on-tertiary-container);
+  --unsure: #434952;
   --unsure-wash: #e9ebef;
-
   --warn: #8a5300;
   --warn-wash: #fff1db;
   --warn-ink: #3e2400;
-  --error: #c5221f;
-  --error-wash: #fdecea;
-  --error-ink: #5c0b09;
+  --error: var(--md-error);
+  --error-wash: var(--md-error-container);
+  --error-ink: var(--md-on-error-container);
   --ok: #137333;
   --ok-wash: #e3f4e8;
-
   --brand-crimson: #d7264f;
   --brand-gold: #f59e2b;
 
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-pill: 999px;
-
-  --elev-1: 0 1px 2px rgba(16, 24, 40, 0.12), 0 3px 10px rgba(16, 24, 40, 0.07);
-  --elev-2: 0 2px 6px 2px rgba(16, 24, 40, 0.1), 0 1px 2px rgba(16, 24, 40, 0.12);
+  --radius-sm: var(--md-corner-small);
+  --radius-md: var(--md-corner-medium);
+  --radius-lg: var(--md-corner-large);
+  --radius-pill: var(--md-corner-full);
+  --elev-1: var(--md-elevation-1);
+  --elev-2: var(--md-elevation-2);
 
   --font: "Roboto", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
   --font-mono: "Roboto Mono", Consolas, monospace;
-
-  --ease: cubic-bezier(0.2, 0, 0, 1);
-  --content-max: 1240px;
+  --ease: var(--md-easing-standard);
+  --content-max: 2100px;        /* the page uses the whole screen up to this width */
+  --gutter: clamp(14px, 2.5vw, 48px);  /* side margins grow with the screen */
 }

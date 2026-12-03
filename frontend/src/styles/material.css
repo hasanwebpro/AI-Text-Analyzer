@@ -1,0 +1,66 @@
+/* Material Design 3 components. Each block names the Material component it follows.
+   State layers: hover and press lay a tint of the content colour over the component (see tokens.css). */
+
+/* ---------------------------------------------------------------- top app bar: flat at the top, raised once you scroll */
+.topbar { position: sticky; top: 0; z-index: 20; background: var(--md-surface); transition: box-shadow var(--md-duration-short) var(--md-easing-standard), background var(--md-duration-short) var(--md-easing-standard); }
+.topbar-scrolled { background: var(--md-surface-container-lowest); box-shadow: var(--md-elevation-2); }
+.topbar-inner { max-width: var(--content-max); margin: 0 auto; padding: 0 var(--gutter); min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.brand { position: relative; overflow: hidden; border: 0; background: none; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 8px 10px; margin-left: -10px; border-radius: var(--md-corner-full); font: var(--md-title-large); color: var(--md-on-surface); }
+.brand-mark { width: 28px; height: 28px; }
+
+
+/* ---------------------------------------------------------------- buttons: filled (main action), outlined, text */
+.btn-primary, .btn-secondary, .btn-tonal, .link-btn, .chip-btn { position: relative; overflow: hidden; isolation: isolate; }
+.btn-primary, .btn-secondary, .btn-tonal { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; border: 0; border-radius: var(--md-corner-full); font: var(--md-label-large); letter-spacing: 0.00625rem; transition: box-shadow var(--md-duration-short) var(--md-easing-standard), background-color var(--md-duration-short) var(--md-easing-standard); }
+.btn-primary::before, .btn-secondary::before, .btn-tonal::before, .chip-btn::before, .link-btn::before { content: ""; position: absolute; inset: 0; z-index: -1; background: currentColor; opacity: 0; transition: opacity var(--md-duration-short) var(--md-easing-standard); }
+.btn-primary:hover:not(:disabled)::before, .btn-secondary:hover:not(:disabled)::before, .btn-tonal:hover::before, .chip-btn:hover::before, .link-btn:hover::before { opacity: var(--md-state-hover); }
+.btn-primary:active:not(:disabled)::before, .btn-secondary:active:not(:disabled)::before, .btn-tonal:active::before, .chip-btn:active::before, .link-btn:active::before { opacity: var(--md-state-pressed); }
+.btn-primary { padding: 10px 28px; background: var(--md-primary); color: var(--md-on-primary); }
+.btn-primary:hover:not(:disabled) { box-shadow: var(--md-elevation-1); }
+.btn-primary:disabled { background: rgba(18, 19, 23, 0.12); color: rgba(18, 19, 23, 0.38); }
+.btn-secondary { padding: 9px 20px; background: transparent; color: var(--md-primary); box-shadow: inset 0 0 0 1px var(--md-outline); }
+.btn-secondary:disabled { color: rgba(18, 19, 23, 0.38); box-shadow: inset 0 0 0 1px rgba(18, 19, 23, 0.12); }
+.btn-small { min-height: 40px; padding: 8px 20px; margin-left: 8px; }
+.btn-tonal { min-height: 52px; padding: 14px 32px; background: var(--md-primary-container); color: var(--md-on-primary-container); font-size: 1rem; }
+.link-btn { border: 0; background: none; color: var(--md-primary); font: var(--md-label-large); padding: 8px 12px; border-radius: var(--md-corner-full); }
+
+/* ---------------------------------------------------------------- assist chips and input chip */
+.chip-btn { border: 0; background: transparent; box-shadow: inset 0 0 0 1px var(--md-outline-variant); border-radius: var(--md-corner-small); min-height: 32px; padding: 6px 16px; color: var(--md-on-surface); font: var(--md-label-large); }
+.chip-btn:hover { box-shadow: inset 0 0 0 1px var(--md-outline); }
+.source-chip { display: flex; align-items: center; gap: 10px; margin: 16px 20px 0; padding: 4px 12px 4px 4px; min-height: 32px; background: var(--md-primary-container); color: var(--md-on-primary-container); border-radius: var(--md-corner-small); width: fit-content; max-width: calc(100% - 40px); font: var(--md-label-large); }
+.source-kind { font-weight: 700; font-size: 0.75rem; background: var(--md-primary); color: var(--md-on-primary); padding: 4px 8px; border-radius: var(--md-corner-extra-small); }
+.source-name { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------------------------------------------------------------- outlined text field (the composer) with its label */
+.composer-field { width: 100%; text-align: left; position: relative; margin-top: 8px; }
+.composer-label { position: absolute; top: -9px; left: 18px; z-index: 1; padding: 0 6px; background: var(--md-surface-container-lowest); border-radius: var(--md-corner-extra-small); font: var(--md-label-large); font-size: 0.75rem; color: var(--md-on-surface-variant); }
+.composer { width: 100%; background: var(--md-surface-container-lowest); border-radius: var(--md-corner-large); box-shadow: inset 0 0 0 1px var(--md-outline), var(--md-elevation-1); transition: box-shadow var(--md-duration-short) var(--md-easing-standard), background var(--md-duration-short) var(--md-easing-standard); overflow: hidden; }
+.composer:hover { box-shadow: inset 0 0 0 1px var(--md-on-surface), var(--md-elevation-1); }
+.composer:focus-within { box-shadow: inset 0 0 0 2px var(--md-primary), var(--md-elevation-2); }
+.composer-field:focus-within .composer-label { color: var(--md-primary); }
+.composer-drag { background: var(--md-primary-container); box-shadow: inset 0 0 0 2px var(--md-primary), var(--md-elevation-2); }
+
+/* ---------------------------------------------------------------- cards (elevated) */
+.card { background: var(--md-surface-container-lowest); border-radius: var(--md-corner-large); padding: 28px; box-shadow: var(--md-elevation-1); min-width: 0; }
+.processing-card { border-radius: var(--md-corner-extra-large); box-shadow: var(--md-elevation-3); }
+
+/* ---------------------------------------------------------------- data tables and disclosure rows react to the pointer */
+table.data tbody tr:hover > * { background: color-mix(in srgb, var(--md-on-surface) 4%, transparent); }
+.disclosure summary { border-radius: var(--md-corner-small); }
+.disclosure summary:hover { background: color-mix(in srgb, var(--md-primary) var(--md-state-hover), transparent); }
+
+/* ---------------------------------------------------------------- ripple: shows exactly where a press landed */
+.ripple { position: absolute; border-radius: 50%; background: currentColor; opacity: 0.18; transform: scale(0); pointer-events: none; animation: md-ripple 450ms var(--md-easing-standard) forwards; }
+@keyframes md-ripple { to { transform: scale(2.4); opacity: 0; } }
+
+/* ---------------------------------------------------------------- screen changes (fade through) */
+.screen { animation: md-fade-through var(--md-duration-medium) var(--md-easing-emphasized) both; }
+@keyframes md-fade-through { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 560px) {
+  .topbar-inner { padding: 0 14px; gap: 12px; }
+  .brand { font-size: 1.0625rem; gap: 8px; white-space: nowrap; }
+  .btn-small { padding: 6px 12px; white-space: nowrap; }
+  .card { padding: 20px; }
+  .btn-primary { width: 100%; }
+}

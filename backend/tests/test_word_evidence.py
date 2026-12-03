@@ -5,7 +5,7 @@ import math
 
 import pytest
 
-from app.stats.word_evidence import WordEvidence, common_vocabulary
+from app.features.word_evidence import WordEvidence, common_vocabulary
 
 # 12 human words and 11 AI words. With the vocabulary below: human "other" words = 7, AI "other" words = 5.
 HUMAN = [["i", "think", "the", "cat", "is", "fine"], ["i", "do", "not", "know", "the", "cat"]]

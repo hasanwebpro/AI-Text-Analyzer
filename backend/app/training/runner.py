@@ -1,4 +1,8 @@
-"""Glue between the CSV on disk, the pipeline, and the model file the web app loads."""
+"""Glue between the CSV on disk, the pipeline, and the model file the web app loads.
+
+ML STEP: runs the whole lifecycle and saves the model (data -> train -> model.json + model.joblib).
+SOLID: Single Responsibility (files in, files out; the method itself is in pipeline.py).
+"""
 
 from __future__ import annotations
 
@@ -6,14 +10,10 @@ import json
 from pathlib import Path
 from typing import Any
 
-from app.training.corpus import build_corpus
-from app.training.dataset import load_dataset
+from app.model_files import boosted_model_path
+from app.preprocessing.corpus import build_corpus
+from app.preprocessing.dataset import load_dataset
 from app.training.pipeline import train_with_model
-
-
-def boosted_model_path(json_path: str | Path) -> Path:
-    """Where the boosted model sits relative to its JSON report: ``model.json`` -> ``model.joblib``."""
-    return Path(json_path).with_suffix(".joblib")
 
 
 def find_dataset_csv(root: str | Path) -> Path | None:

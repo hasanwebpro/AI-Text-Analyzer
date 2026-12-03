@@ -2,7 +2,7 @@
 
 import pytest
 
-from app.stats.evaluation import evaluate, wilson_interval
+from app.evaluation.metrics import evaluate, wilson_interval
 
 # convention: positive class = AI (label 1)
 Y_TRUE = [1, 1, 1, 1, 0, 0, 0, 0, 0, 0]

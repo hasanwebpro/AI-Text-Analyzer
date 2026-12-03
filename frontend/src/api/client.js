@@ -1,4 +1,9 @@
-/** Thin fetch wrapper. Every failure becomes an ApiError carrying an RFC 9457 problem object. */
+/**
+ * The only file that talks to the Flask server: every URL is here.
+ *
+ * SOLID (Single Responsibility): turns server answers, and failures, into plain objects. Every failure becomes an
+ * ApiError carrying an RFC 9457 "problem" object.
+ */
 
 export class ApiError extends Error {
   constructor(problem) {
@@ -41,14 +46,6 @@ export const getModelReport = (signal) => request("/api/v1/model", { signal });
 
 export const createAnalysis = (text, priorAi, signal) =>
   request("/api/v1/analyses", { method: "POST", body: priorAi == null ? { text } : { text, prior_ai: priorAi }, signal });
-
-export const createBayesCalculation = (values, signal) =>
-  request("/api/v1/bayes-calculations", { method: "POST", body: values, signal });
-
-export const createPowerSimulation = (values, signal) => request("/api/v1/simulations/power", { method: "POST", body: values, signal });
-
-export const createSamplingDistribution = (values, signal) =>
-  request("/api/v1/simulations/sampling-distributions", { method: "POST", body: values, signal });
 
 /** Upload a PDF or Word file; the server answers with the text it contains. */
 export function createExtraction(file, signal) {

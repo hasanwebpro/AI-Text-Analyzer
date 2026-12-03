@@ -1,4 +1,8 @@
-"""Load and validate the trained model file."""
+"""Load and validate the trained model file.
+
+ML STEP: deployment (loading the trained model).
+SOLID: Single Responsibility (load and check the model files); the analyzer receives a ready store.
+"""
 
 from __future__ import annotations
 
@@ -9,15 +13,14 @@ from typing import Any
 import numpy as np
 import sklearn
 
-from app.stats.boosted import BoostedModel
-from app.stats.calibration import PlattCalibrator
-from app.stats.feature_info import FEATURE_FAMILIES, FEATURE_INFO
-from app.stats.scoring import TextScorer
-from app.stats.word_evidence import WordEvidence
-from app.stats.word_model import WordModel
-from app.stats.word_tables import WordTables
-from app.training.pipeline import SCHEMA_VERSION
-from app.training.runner import boosted_model_path
+from app.classifiers.boosted_trees import BoostedModel
+from app.evaluation.calibration import PlattCalibrator
+from app.features.catalog import FEATURE_FAMILIES, FEATURE_INFO
+from app.features.word_evidence import WordEvidence
+from app.features.word_model import WordModel
+from app.features.word_tables import WordTables
+from app.inference.scoring import TextScorer
+from app.model_files import SCHEMA_VERSION, boosted_model_path
 
 _REQUIRED_KEYS = (
     "model", "boosted", "settings", "split", "calibration", "word_model", "word_evidence", "descriptive", "histograms", "hypothesis_tests",
@@ -37,6 +40,7 @@ def _minor_version(version: str) -> tuple[str, str]:
 
 
 class ModelStore:
+    """The trained model, loaded into memory once."""
     def __init__(self, artifact: dict[str, Any], boosted: BoostedModel) -> None:
         self.artifact = artifact
         settings = artifact["settings"]
@@ -52,6 +56,7 @@ class ModelStore:
 
     @classmethod
     def load(cls, path: str | Path) -> ModelStore:
+        """Reads model.json and the trees; refuses a missing, damaged or outdated file with a clear message."""
         path = Path(path)
         try:
             artifact = json.loads(path.read_text(encoding="utf-8"))
@@ -82,6 +87,7 @@ class ModelStore:
             raise ModelNotAvailableError("Model file content is invalid.") from exc
 
     def reference_samples(self, feature: str, group: str) -> np.ndarray:
+        """Saved values of one measurement for one group (for the sampling lab)."""
         return np.asarray(self.artifact["reference_samples"][feature][group], dtype=float)
 
     def report(self) -> dict[str, Any]:

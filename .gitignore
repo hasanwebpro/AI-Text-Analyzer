@@ -21,3 +21,7 @@ backend/data/raw/
 Thumbs.db
 .vscode/
 .idea/
+
+# Office lock files and logs
+~$*
+*.log

@@ -6,13 +6,13 @@ import numpy as np
 import pytest
 from scipy import stats as sp
 
-from app.stats.calibration import PlattCalibrator, brier_score, expected_calibration_error, log_loss, reliability_bins
-from app.stats.distributions import best_fit, fit_family, prepare_proportion
-from app.stats.evaluation import auc, bootstrap_interval, roc_curve
-from app.stats.multiple_testing import bonferroni, holm
-from app.stats.multivariate import GaussianQDA
-from app.stats.naive_bayes import GaussianNaiveBayes
-from app.stats.simulation import simulate_power, simulate_sampling_distribution
+from app.analysis.distributions import best_fit, fit_family, prepare_proportion
+from app.analysis.multiple_testing import bonferroni, holm
+from app.analysis.simulation import simulate_power, simulate_sampling_distribution
+from app.classifiers.gaussian_qda import GaussianQDA
+from app.classifiers.naive_bayes import GaussianNaiveBayes
+from app.evaluation.calibration import PlattCalibrator, brier_score, expected_calibration_error, log_loss, reliability_bins
+from app.evaluation.metrics import auc, bootstrap_interval, roc_curve
 
 
 def test_sampling_distribution_of_a_constant_measurement_has_zero_skew_not_nan():

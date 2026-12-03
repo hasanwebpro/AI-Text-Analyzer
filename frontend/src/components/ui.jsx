@@ -1,3 +1,8 @@
+/**
+ * Small building blocks used all over the page: message box, spinner, colour key, error boundary, fold-away section.
+ *
+ * SOLID (Single Responsibility): each is defined once here, so it looks and behaves the same everywhere.
+ */
 import { Component } from "react";
 
 /** Message box. `error` announces itself to screen readers; the others are plain notes. */
@@ -29,6 +34,7 @@ export function GroupKey({ group }) {
   );
 }
 
+/** If a screen crashes while drawing, shows a calm message instead of a blank page. */
 export class ErrorBoundary extends Component {
   constructor(props) {
     super(props);

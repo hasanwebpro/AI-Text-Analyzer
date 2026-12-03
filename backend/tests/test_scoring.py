@@ -5,14 +5,14 @@ import math
 import numpy as np
 import pytest
 
-from app.stats.boosted import BoostedModel
-from app.stats.calibration import PlattCalibrator
-from app.stats.passages import split_into_passages
-from app.stats.scoring import TextScorer
-from app.stats.text_features import FEATURE_NAMES, TextTooShortError, extract_features
-from app.stats.word_evidence import WordEvidence
-from app.stats.word_model import WordModel
-from app.stats.word_tables import WordTables
+from app.classifiers.boosted_trees import BoostedModel
+from app.evaluation.calibration import PlattCalibrator
+from app.features.passages import split_into_passages
+from app.features.text_features import FEATURE_NAMES, TextTooShortError, extract_features
+from app.features.word_evidence import WordEvidence
+from app.features.word_model import WordModel
+from app.features.word_tables import WordTables
+from app.inference.scoring import TextScorer
 
 
 def _text(n_sentences: int, words_per: int = 12) -> str:
@@ -136,7 +136,7 @@ def test_each_passage_carries_its_own_exact_explanation(parts):
 
 
 def test_long_documents_use_fewer_feature_orders_per_passage_so_the_work_stays_bounded():
-    from app.stats.scoring import shapley_orders
+    from app.inference.scoring import shapley_orders
 
     assert shapley_orders(1) == shapley_orders(40) == 32  # short and medium texts get the full number of orders
     assert shapley_orders(100) == 12  # the same total budget spread over more passages

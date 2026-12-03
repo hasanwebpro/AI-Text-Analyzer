@@ -14,7 +14,7 @@ from pathlib import Path
 BACKEND_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BACKEND_ROOT))
 
-from app.training.dataset import DatasetError  # noqa: E402
+from app.preprocessing.dataset import DatasetError  # noqa: E402
 from app.training.runner import boosted_model_path, find_dataset_csv, find_hc3_jsonl, find_llmgen_parquet, run_training  # noqa: E402
 
 

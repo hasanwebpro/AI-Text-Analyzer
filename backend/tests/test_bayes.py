@@ -5,8 +5,8 @@ import math
 import numpy as np
 import pytest
 
-from app.stats.bayes import bayes_posterior
-from app.stats.naive_bayes import EVIDENCE_CAP, GaussianNaiveBayes
+from app.analysis.bayes import bayes_posterior
+from app.classifiers.naive_bayes import EVIDENCE_CAP, GaussianNaiveBayes
 
 
 # ---------------------------------------------------------------- single-feature Bayes

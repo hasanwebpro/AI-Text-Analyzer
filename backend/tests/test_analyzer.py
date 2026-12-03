@@ -6,9 +6,9 @@ import shutil
 
 import pytest
 
+from app.features.text_features import FEATURE_NAMES, TextTooShortError
 from app.services.analyzer import Analyzer, TextTooLongError, verdict_for
 from app.services.model_store import ModelNotAvailableError, ModelStore
-from app.stats.text_features import FEATURE_NAMES, TextTooShortError
 
 
 @pytest.fixture(scope="module")

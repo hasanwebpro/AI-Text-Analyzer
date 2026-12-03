@@ -1,9 +1,15 @@
-"""HTTP endpoints under /api/v1. Thin: parse, call a service, shape the response."""
+"""HTTP endpoints under /api/v1. Thin: parse, call a service, shape the response.
+
+ML STEP: deployment (the web interface to the model).
+SOLID: Single Responsibility: parse, call a service, shape the response.
+"""
 
 from __future__ import annotations
 
 from flask import Blueprint, current_app, jsonify, request
 
+from app.analysis.bayes import bayes_posterior
+from app.analysis.simulation import simulate_power, simulate_sampling_distribution
 from app.api.errors import Problem, validation_problem
 from app.api.schemas import (
     parse_analysis_request,
@@ -12,11 +18,9 @@ from app.api.schemas import (
     parse_sampling_request,
     read_json_object,
 )
+from app.features.text_features import FEATURE_NAMES, TextTooShortError, tokenize_words
 from app.services.analyzer import TextTooLongError
 from app.services.extraction import UnreadableDocumentError, UnsupportedFileError, extract_document
-from app.stats.bayes import bayes_posterior
-from app.stats.simulation import simulate_power, simulate_sampling_distribution
-from app.stats.text_features import FEATURE_NAMES, TextTooShortError, tokenize_words
 
 api = Blueprint("api", __name__, url_prefix="/api/v1")
 
@@ -35,17 +39,20 @@ def _require_model() -> None:
 
 @api.get("/health")
 def health():
+    """Is the server running, and is the model loaded?"""
     return jsonify({"status": "ok", "model_loaded": _state()["analyzer"] is not None})
 
 
 @api.get("/model")
 def model_report():
+    """Every statistic the page shows, straight from model.json."""
     _require_model()
     return jsonify(_state()["store"].report())
 
 
 @api.post("/analyses")
 def create_analysis():
+    """Scores one text: check the input, then ask the Analyzer."""
     text, prior_ai = parse_analysis_request(read_json_object())
     _require_model()
     try:
@@ -69,6 +76,7 @@ def create_analysis():
 
 @api.post("/bayes-calculations")
 def create_bayes_calculation():
+    """The Bayes lab: P(A | F) from three probabilities."""
     p_f_a, p_f_not_a, prior = parse_bayes_request(read_json_object())
     try:
         return jsonify(bayes_posterior(p_f_a, p_f_not_a, prior).to_dict())
@@ -86,12 +94,14 @@ def _run_simulation(function, **kwargs):
 
 @api.post("/simulations/power")
 def create_power_simulation():
+    """The p-value and power lab, answered by simulation."""
     params = parse_power_request(read_json_object())
     return jsonify(_run_simulation(simulate_power, **params))
 
 
 @api.post("/simulations/sampling-distributions")
 def create_sampling_distribution():
+    """The central limit theorem lab: means of many samples of real measurement values."""
     params = parse_sampling_request(read_json_object(), FEATURE_NAMES)
     _require_model()
     values = _state()["store"].reference_samples(params["feature"], params["group"])

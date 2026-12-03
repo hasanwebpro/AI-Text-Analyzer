@@ -10,15 +10,26 @@ Project for *Probability and Statistics* ("A Human-vs-AI Writing Score Generator
 3. **Results.** One dashboard:
    - the verdict, the chance of AI and its range, and **what moved the score** (sentence shape, word choice, specifics, voice, punctuation);
    - **your own text highlighted** passage by passage; select a passage to see the evidence behind *its* score;
-   - the **Evidence Ledger** (the score built like a bank balance), the **everyday words** that leaned each way, and where your text sits on each measurement;
-   - the full statistics (data, tests, Bayes' theorem, model comparison, accuracy per kind of writing, limits) and three interactive labs (Bayes' theorem, the central limit theorem, p-values and power);
+   - **Show the math behind this score** opens the **Evidence Ledger** (the score built like a bank balance), the **everyday words** that leaned each way, where your text sits on each measurement, and the full statistics (data, tests, Bayes' theorem, model comparison, accuracy per kind of writing, limits);
    - **Save report as PDF** (the browser's print dialog, with a print layout).
 
-**For presenting:** follow the eight-minute [docs/DEMO-SCRIPT.md](docs/DEMO-SCRIPT.md), read [docs/STATISTICS-EXPLAINED.md](docs/STATISTICS-EXPLAINED.md) (every number is real, with the questions a teacher may ask) and open the notebook [notebooks/AI_Text_Analyzer_ML_Lifecycle.ipynb](notebooks/AI_Text_Analyzer_ML_Lifecycle.ipynb) in Anaconda: one section per machine-learning lifecycle stage, each saying what is done, why, and where probability or statistics appears. It uses the same tested code as the app and checks that it reproduces the app's saved model.
+**For presenting:** follow the eight-minute [docs/DEMO-SCRIPT.md](docs/DEMO-SCRIPT.md), read [docs/STATISTICS-EXPLAINED.md](docs/STATISTICS-EXPLAINED.md) (every number is real, with answers to common questions) and open the notebook [notebooks/AI_Text_Analyzer_ML_Lifecycle.ipynb](notebooks/AI_Text_Analyzer_ML_Lifecycle.ipynb) in Anaconda: one section per machine-learning lifecycle stage, each saying what is done, why, and where probability or statistics appears. It uses the same tested code as the app and checks that it reproduces the app's saved model.
+
+## Research paper
+
+The conference-style paper (two columns, 8 pages with references) is [docs/report/AI_Text_Analyzer_IEEE_Report.pdf](docs/report/AI_Text_Analyzer_IEEE_Report.pdf). Its results are read from the trained model, so they can be reproduced:
+
+| Step | Command (from the project folder) | What it does |
+|---|---|---|
+| 1 | `backend\.venv\Scripts\python backend\scripts\train.py` | optional: retrains from the data (see below) |
+| 2 | `backend\.venv\Scripts\python docs\report\make_figures.py` | redraws the paper's figures |
+| 3 | `backend\.venv\Scripts\python docs\report\build_report.py` | writes the Word file; open it in Word and save as PDF |
+
+Rebuilding overwrites anything typed into the Word file, so put team names and the repository link into `TEAM` and `REPOSITORY_URL` at the top of `build_report.py`.
 
 ## Run it (Windows)
 
-Prerequisites: Python 3.11+ and Node.js 20+.
+Prerequisites: Python 3.11+ and Node.js 20+. On macOS or Linux use `.venv/bin/python` instead of `.venv\Scripts\python`, and start the app with `backend/.venv/bin/python backend/run.py`.
 
 ```bash
 cd backend
@@ -60,7 +71,7 @@ cd frontend && npm run dev                       # React on :5173, proxies /api 
 
 ```bash
 cd backend  && .venv\Scripts\python -m pytest            # statistics vs hand calculations and SciPy, the training pipeline, API contract, security, file extraction
-cd frontend && npm test                                  # formatting, chart maths, the three-screen flow, every chapter rendered from the real trained model, the labs
+cd frontend && npm test                                  # formatting, chart maths, the three-screen flow, every chapter rendered from the real trained model
 ```
 
 ## What it measures
@@ -89,24 +100,32 @@ Trained on 25,756 texts from nine kinds of writing (academic abstracts; ChatGPT-
 | A kind of writing the model **never studied** (balanced accuracy) | **68.4%** on average over the nine kinds (85.9% when each was studied); 48.1% for abstracts, a coin toss |
 | Calibration | expected calibration error 0.011 |
 
-What to take from it: the tool works well on writing like the study texts and loses much of its accuracy on writing that is unlike them (emails, chat messages and social posts were not studied, and AI text from later models or edited by a person is likely to be missed). About 1 human text in 8 is wrongly flagged, and formal human writing such as student essays and encyclopedia prose is flagged most often. Adding essays, news and stories from newer models helped with modern AI text but lowered the headline accuracy, because those kinds are harder: the honest number is the lower one. In an informal check with 8 hand-written AI-style texts, the average chance of AI rose from 41% to 60%: 2 are now clearly caught, 5 sit in "can't tell" and a first-person email is still called human. The first version reported over 98%, but most of that was a **length confound** (human abstracts average 285 words, AI abstracts 47); controlling for length and widening the data gave the honest figures above. The score is an estimate, never proof, and must not be used alone to accuse anyone. Details in [docs/STATISTICS-EXPLAINED.md](docs/STATISTICS-EXPLAINED.md).
+What to take from it: the tool works well on writing like the study texts and loses much of its accuracy on writing that is unlike them (emails, chat messages and social posts were not studied, and AI text from later models or edited by a person is likely to be missed). About 1 human text in 8 is wrongly flagged, and formal human writing such as student essays and encyclopedia prose is flagged most often. Adding essays, news and stories from newer models helped with modern AI text but lowered the headline accuracy, because those kinds are harder: the honest number is the lower one. In an informal check with 8 short texts that an AI assistant wrote in everyday formats, the average chance of AI rose from 41% to 60%: 2 are now clearly caught, 5 sit in "can't tell" and a first-person email is still called human. The first version reported over 98%, but most of that was a **length confound** (human abstracts average 285 words, AI abstracts 47); controlling for length and widening the data gave the honest figures above. The score is an estimate, never proof, and must not be used alone to accuse anyone. Details in [docs/STATISTICS-EXPLAINED.md](docs/STATISTICS-EXPLAINED.md).
 
 ## Project layout
 
+The backend folders follow the machine-learning lifecycle, so you can read them in order. For presenting the code and the course concepts, see [docs/PPT-GUIDE.md](docs/PPT-GUIDE.md).
+
 ```
 backend/
-  app/stats/       pure statistics: passages, 18 measurements, word tables, everyday-word evidence, descriptive, Welch test, Holm,
-                   Bayes, Naive Bayes, full-covariance model, boosted trees + Shapley values, distribution fits, calibration,
-                   ROC/AUC, scoring, simulations
-  app/training/    dataset loading and cleaning (Kaggle + HC3), the training pipeline, the runner
-  app/services/    model loading, "explain one text", PDF/Word text extraction
-  app/api/         Flask routes, request validation, RFC 9457 errors, security middleware
-  scripts/train.py command-line training
-  models/          model.json (every statistic the app shows, human-readable) + model.joblib (the trees)
+  app/
+    preprocessing/   1. data: read the three datasets and clean them
+    features/        2. features: text -> passages -> 18 measurements (catalog.py lists them all)
+    analysis/        3. statistics: describe, Welch test, effect size, Holm, Bayes, distribution fits, simulations
+    classifiers/     4. models: Naive Bayes, full-covariance Gaussian, boosted trees + Shapley values
+    evaluation/      5. evaluation: confusion matrix, ROC/AUC, calibration
+    training/        runs steps 1 to 5 in order and saves the model
+    inference/       6. prediction: score one new text and explain it
+    services/        analyze a text, read PDF/Word files, load the model
+    api/             Flask routes, request validation, RFC 9457 errors, security middleware
+  scripts/train.py   command-line training
+  models/            model.json (every statistic the app shows, human-readable) + model.joblib (the trees)
   tests/
-frontend/          React 18 + Vite, hand-drawn SVG charts (no chart library, no router: one page)
-notebooks/         the ML-lifecycle notebook (runs in Anaconda)
-docs/              STATISTICS-EXPLAINED.md and DEMO-SCRIPT.md (both generated from the model by generate_explainer.py), ARCHITECTURE.md (with the decisions), API.md
+frontend/            React 18 + Vite, Material Design, hand-drawn SVG charts (one page); code map in frontend/src/README.md
+notebooks/           the ML-lifecycle notebook (runs in Anaconda)
+docs/                PPT-GUIDE.md, STATISTICS-EXPLAINED.md and DEMO-SCRIPT.md (the last two generated from the model by
+                     generate_explainer.py), ARCHITECTURE.md (with the decisions), API.md
+docs/report/         the IEEE-style research report (.docx and .pdf); rebuild with make_figures.py, then build_report.py
 ```
 
 ## Security and privacy notes

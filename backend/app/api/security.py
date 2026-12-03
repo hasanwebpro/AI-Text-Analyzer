@@ -1,4 +1,7 @@
-"""Security middleware: response headers and a small in-memory rate limiter."""
+"""Security middleware: response headers and a small in-memory rate limiter.
+
+SECURITY: rate limiting and security headers, kept apart from the routes (Single Responsibility).
+"""
 
 from __future__ import annotations
 
@@ -41,6 +44,7 @@ class RateLimiter:
 
 
 def install_security(app: Flask, limiter: RateLimiter) -> None:
+    """SECURITY: rate limit before each request; protective headers on every answer."""
     @app.before_request
     def _rate_limit() -> None:
         if not request.path.startswith("/api/"):

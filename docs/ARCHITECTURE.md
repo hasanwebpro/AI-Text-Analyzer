@@ -4,7 +4,7 @@
 
 | Kind | Requirement |
 |---|---|
-| Functional | Score pasted text or an uploaded PDF/Word file 0 to 100% with an explanation and per-passage highlights; show the statistics behind the method; interactive labs; retrain from the public datasets |
+| Functional | Score pasted text or an uploaded PDF/Word file 0 to 100% with an explanation and per-passage highlights; show the statistics behind the method; retrain from the public datasets |
 | Explainability | Every number traceable to a formula from the course; a per-text and per-passage breakdown of how the score was built |
 | Non-functional | Runs on one student laptop; answers in about a second for a long document; no accounts, no stored text; repeatable training; honest about limits |
 | Out of scope | User accounts, history, a database, deep-learning detectors |
@@ -29,11 +29,13 @@ graph TD
 
 ## Layers (dependencies point downwards only)
 
-1. **`app/stats/`**: pure functions and dataclasses, no I/O and no Flask. Every statistic is tested against a hand calculation or SciPy.
-2. **`app/training/`**: reads and cleans the datasets, runs the pipeline, writes the model files.
-3. **`app/services/`**: loads the model files, orchestrates "explain one text", and extracts text from uploaded PDF and Word files.
+1. **Pure statistics** (`app/features/`, `app/analysis/`, `app/classifiers/`, `app/evaluation/`): functions and small classes with no web code and no knowledge of how data is loaded. Every statistic is tested against a hand calculation or SciPy.
+2. **Data and training** (`app/preprocessing/`, `app/training/`): reads and cleans the datasets, runs the lifecycle steps in order, writes the model files.
+3. **Prediction and application logic** (`app/inference/`, `app/services/`): scores one text, decides the verdict and warnings, loads the model files, reads PDF and Word uploads.
 4. **`app/api/`**: HTTP only: validation, errors, security headers. No statistics here.
 5. **`frontend/`**: one page with three screens (input, processing, results) driven by a small state machine (`useAnalysisFlow`). Presentation only. It shows numbers computed by the backend and does not re-implement the model. The only client-side arithmetic is drawing helpers (scales, ranking, folding small bars into one).
+
+`app/model_files.py` is the one agreement between training (which writes the model) and the services (which read it): the schema version and where the trees are saved. The folder-by-folder map is [backend/app/README.md](../backend/app/README.md) and [frontend/src/README.md](../frontend/src/README.md); where each design principle (SOLID) is applied is in [PPT-GUIDE.md](PPT-GUIDE.md).
 
 ## Decisions
 
@@ -98,7 +100,7 @@ graph TD
 - **Residual risk:** `pypdf` and `python-docx` run in the server process; keep the server local or isolate it before exposing it.
 
 ### ADR-13: one page, three screens, no router
-- **Decision:** input, processing and results are screens of a single page swapped by a state machine, so the user never chooses between tabs. The processing screen shows the real server timings, and the results screen holds the highlights, the evidence, the statistics, the accuracy and the labs together. The result can be printed as a report (`window.print()` with a print stylesheet), so no PDF library is needed.
+- **Decision:** input, processing and results are screens of a single page swapped by a state machine, so the user never chooses between tabs. The processing screen shows the real server timings, and the results screen shows the verdict and highlights first, with the evidence, statistics and accuracy folded behind one button. The result can be printed as a report (`window.print()` with a print stylesheet), so no PDF library is needed.
 
 ### ADR-14: remove formatting clues that say nothing about the writing
 - **Problem:** datasets are built differently for their two classes. In `llm-generated-texts` the human texts separate paragraphs with one newline and the AI texts with a blank line; 54% of the AI news articles contain `**bold**` words and 60% start with a title, against none of the human ones. In HC3 the human answers were pre-tokenised. A model can score well by reading such clues instead of the writing, which is accuracy that disappears on real text.

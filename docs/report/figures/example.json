@@ -1,0 +1,40 @@
+{
+  "words": 101,
+  "passages": 2,
+  "baseline": 0.30284190590112,
+  "raw": 2.371298693051678,
+  "calibrated": 4.368344074682273,
+  "probability": 0.987486367909039,
+  "top": [
+    [
+      "word_evidence",
+      1.5742532149485955
+    ],
+    [
+      "commas",
+      0.3650226521525718
+    ],
+    [
+      "avg_word_length",
+      0.17557550193276167
+    ],
+    [
+      "avg_sentence_length",
+      -0.14734492698851132
+    ],
+    [
+      "sentence_length_sd",
+      -0.11674142473359997
+    ],
+    [
+      "punctuation_per_100_words",
+      0.08411983835561596
+    ],
+    [
+      "word_surprisal",
+      0.08329478237321095
+    ]
+  ],
+  "sum_check": 0.0,
+  "human_example_probability": 0.020257176925311326
+}

@@ -4,8 +4,8 @@ import numpy as np
 import pytest
 from scipy import stats as sp
 
-from app.stats.descriptive import describe
-from app.stats.hypothesis import welch_t_test
+from app.analysis.descriptive import describe
+from app.analysis.hypothesis import welch_t_test
 
 
 def test_describe_known_sample():
@@ -90,7 +90,7 @@ def test_tiny_difference_with_huge_n_is_significant_but_small_effect():
     [(0.05, "negligible"), (-0.3, "small"), (0.6, "medium"), (-1.1, "large")],
 )
 def test_effect_size_labels_follow_cohen_conventions(d, label):
-    from app.stats.hypothesis import effect_size_label
+    from app.analysis.hypothesis import effect_size_label
 
     assert effect_size_label(d) == label
 

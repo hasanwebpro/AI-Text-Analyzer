@@ -104,20 +104,6 @@
 .corr-self { background: var(--surface-mid); color: var(--ink-faint); }
 .corr-cell { background: color-mix(in srgb, var(--ai) calc(var(--strength) * 75%), #fff); color: var(--ink); }
 
-/* ---- Bayes lab frequency tree ---- */
-.tree { display: grid; gap: 12px; }
-.tree-row { display: grid; gap: 4px; }
-.tree-label { font-weight: 500; font-size: 0.875rem; }
-.tree-bar { display: flex; height: 40px; border-radius: var(--radius-sm); overflow: hidden; background: var(--surface-mid); }
-.tree-cell { display: grid; place-items: center; color: #fff; font-weight: 500; font-size: 0.875rem; min-width: 0; transition: width 300ms var(--ease); }
-.tree-ai { background: var(--ai); }
-.tree-human { background: var(--human); }
-.tree-ai-f { background: var(--ai); }
-.tree-ai-muted { background: var(--ai-wash); color: var(--ai-ink); }
-.tree-human-f { background: var(--human); }
-.tree-human-muted { background: var(--human-wash); color: var(--human-ink); }
-.tree-count { font-size: 0.8125rem; }
-
 @media (max-width: 760px) {
   .ledger-axis, .ledger-row { grid-template-columns: 1fr 96px; }
   .ledger-axis-side { display: none; }

@@ -1,4 +1,7 @@
-"""Request validation. Every value is type-checked before it reaches the statistics code."""
+"""Request validation. Every value is type-checked before it reaches the statistics code.
+
+SECURITY: every request value is type-checked at the boundary before it reaches the statistics.
+"""
 
 from __future__ import annotations
 
@@ -12,6 +15,7 @@ from app.api.errors import Problem, validation_problem
 
 
 def read_json_object() -> dict[str, Any]:
+    """SECURITY: accepts only a small JSON object."""
     # JSON bodies stay small; only the upload route is allowed a larger request.
     request.max_content_length = current_app.extensions["aita"]["settings"].max_content_length
     if not request.is_json:
@@ -30,6 +34,7 @@ def _is_number(value: object) -> bool:
 
 
 def parse_analysis_request(data: dict[str, Any]) -> tuple[str, float | None]:
+    """SECURITY: the text must be a string; the optional prior must be a probability between 0 and 1."""
     text = data.get("text")
     if not isinstance(text, str):  # also rejects {"$gt": ""}-style operator objects, lists, numbers
         raise validation_problem("text", "must be a string")
@@ -43,6 +48,7 @@ def parse_analysis_request(data: dict[str, Any]) -> tuple[str, float | None]:
 
 
 def parse_bayes_request(data: dict[str, Any]) -> tuple[float, float, float]:
+    """SECURITY: three probabilities, each between 0 and 1."""
     values = []
     for field in ("p_f_given_a", "p_f_given_not_a", "prior_a"):
         value = data.get(field)
@@ -67,6 +73,7 @@ def _decimal(data: dict[str, Any], field: str, default: float | None = None) -> 
 
 
 def parse_power_request(data: dict[str, Any]) -> dict[str, Any]:
+    """SECURITY: checks the types of the power-lab settings (the simulation checks their ranges)."""
     return {
         "effect_size": _decimal(data, "effect_size"),
         "n_per_group": _integer(data, "n_per_group"),
@@ -77,6 +84,7 @@ def parse_power_request(data: dict[str, Any]) -> dict[str, Any]:
 
 
 def parse_sampling_request(data: dict[str, Any], features: tuple[str, ...]) -> dict[str, Any]:
+    """SECURITY: only a known measurement and group, with whole-number sample sizes."""
     feature, group = data.get("feature"), data.get("group")
     if feature not in features:
         raise validation_problem("feature", f"must be one of {list(features)}")

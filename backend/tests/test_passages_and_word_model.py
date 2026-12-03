@@ -4,9 +4,9 @@ import math
 
 import pytest
 
-from app.stats.passages import sentence_spans, split_into_passages
-from app.stats.text_features import split_sentences, tokenize_words
-from app.stats.word_model import WordModel
+from app.features.passages import sentence_spans, split_into_passages
+from app.features.text_features import split_sentences, tokenize_words
+from app.features.word_model import WordModel
 
 
 # ---------------------------------------------------------------- sentence spans

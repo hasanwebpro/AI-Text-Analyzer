@@ -133,7 +133,7 @@ that population: it has six kinds of writing and one AI system from one period. 
 ''')
 
 code(r'''
-from app.training.corpus import build_corpus
+from app.preprocessing.corpus import build_corpus
 from app.training.runner import find_dataset_csv, find_hc3_jsonl, find_llmgen_parquet
 
 kaggle_csv = find_dataset_csv(BACKEND / "data" / "raw" / "datasets")
@@ -168,7 +168,7 @@ md(r'''
 ''')
 
 code(r'''
-from app.stats.text_features import tokenize_words
+from app.features.text_features import tokenize_words
 
 corpus["words"] = corpus["text"].map(lambda t: len(tokenize_words(t)))
 summary = corpus.groupby(["source", "author"])["words"].agg(["count", "median", "mean"]).round(0).astype(int)
@@ -202,7 +202,7 @@ Removing an artefact that differs between the groups removes a second **confound
 ''')
 
 code(r'''
-from app.training.corpus import clean_hc3_text, clean_llmgen_text
+from app.preprocessing.corpus import clean_hc3_text, clean_llmgen_text
 
 print("Cleaning report:", {k: v for k, v in cleaning.to_dict().items() if k not in ("class_counts", "rows_by_source")})
 raw = 'i do n\'t think that \'s right . it is " fine " , really ( mostly ) .'
@@ -227,7 +227,7 @@ both parts keep the same mix. The seed makes the "random" draw repeatable.
 ''')
 
 code(r'''
-from app.training.pipeline import stratified_split
+from app.training.split import stratified_split
 
 texts, labels = corpus["text"].tolist(), corpus["label"].to_numpy()
 kinds = corpus["source"].to_numpy()
@@ -263,10 +263,11 @@ That is how the confounder from Stage 3 is **controlled by design**.
 ''')
 
 code(r'''
-from app.stats.passages import split_into_passages
-from app.stats.feature_info import FEATURE_INFO, FEATURE_FAMILIES
-from app.stats.text_features import FEATURE_NAMES, extract_features
-from app.training.pipeline import assign_folds, learn_tables, measure, one_passage_per_text, read_passages
+from app.features.passages import split_into_passages
+from app.features.catalog import FEATURE_INFO, FEATURE_FAMILIES
+from app.features.text_features import FEATURE_NAMES, extract_features
+from app.training.split import assign_folds
+from app.training.study_set import learn_tables, measure, one_passage_per_text, read_passages
 
 LABEL = {f["name"]: f["label"] for f in FEATURE_INFO}
 print(f"{len(FEATURE_NAMES)} measurements in {len(FEATURE_FAMILIES)} families:")
@@ -323,7 +324,7 @@ Where the mean and median disagree, the distribution is skewed and a bell curve 
 ''')
 
 code(r'''
-from app.stats.descriptive import describe
+from app.analysis.descriptive import describe
 
 rows = []
 for j, name in enumerate(FEATURE_NAMES):
@@ -336,7 +337,7 @@ describe_table
 
 code(r'''
 # The six measurements with the largest gaps between the groups (largest |Cohen's d|, computed in Stage 8).
-from app.stats.hypothesis import welch_t_test
+from app.analysis.hypothesis import welch_t_test
 
 tests = {name: welch_t_test(x[y == 0, j], x[y == 1, j]) for j, name in enumerate(FEATURE_NAMES)}
 clearest = sorted(FEATURE_NAMES, key=lambda n: -abs(tests[n].cohens_d))[:6]
@@ -371,7 +372,7 @@ md(r'''
 ''')
 
 code(r'''
-from app.stats.multiple_testing import holm
+from app.analysis.multiple_testing import holm
 
 p_holm = holm([tests[n].p_value for n in FEATURE_NAMES])
 rows = []
@@ -424,7 +425,7 @@ The cell below does it twice for the clearest measurement: with the formula, and
 ''')
 
 code(r'''
-from app.stats.bayes import bayes_posterior
+from app.analysis.bayes import bayes_posterior
 
 name = clearest[0]
 j = FEATURE_NAMES.index(name)
@@ -483,11 +484,13 @@ md(r'''
 ''')
 
 code(r'''
-from app.stats.boosted import BoostedModel
-from app.stats.evaluation import auc
-from app.stats.multivariate import GaussianQDA
-from app.stats.naive_bayes import GaussianNaiveBayes
-from app.training.pipeline import DEFAULT_BOOST_DEPTH, cross_validated_log_odds, passage_training_set
+from app.classifiers.boosted_trees import BoostedModel
+from app.evaluation.metrics import auc
+from app.classifiers.gaussian_qda import GaussianQDA
+from app.classifiers.naive_bayes import GaussianNaiveBayes
+from app.training.model_selection import cross_validated_log_odds
+from app.training.pipeline import DEFAULT_BOOST_DEPTH
+from app.training.study_set import passage_training_set
 
 BOOST = {"max_depth": DEFAULT_BOOST_DEPTH, "max_iter": 300, "learning_rate": 0.1}      # the settings of the app's model
 nb = GaussianNaiveBayes.fit(FEATURE_NAMES, x[y == 0], x[y == 1])
@@ -528,7 +531,7 @@ It is fitted on the **out-of-fold** scores from Stage 10, never on scores the mo
 ''')
 
 code(r'''
-from app.stats.calibration import PlattCalibrator, reliability_bins
+from app.evaluation.calibration import PlattCalibrator, reliability_bins
 
 calibrator = PlattCalibrator.fit(cv["boosted_text"], y)
 print(f"calibrated log-odds = {calibrator.slope:.3f} x raw + ({calibrator.intercept:+.3f})")
@@ -556,7 +559,7 @@ md(r'''
 ''')
 
 code(r'''
-from app.stats.scoring import TextScorer
+from app.inference.scoring import TextScorer
 
 group_means = {n: (float(x[y == 0, j].mean()), float(x[y == 1, j].mean())) for j, n in enumerate(FEATURE_NAMES)}
 scorer = TextScorer(boosted, calibrator, tables, MIN_WORDS, PASSAGE_WORDS, group_means, float((y == 1).mean()))
@@ -601,7 +604,7 @@ md(r'''
 ''')
 
 code(r'''
-from app.stats.evaluation import bootstrap_interval, evaluate, roc_curve
+from app.evaluation.metrics import bootstrap_interval, evaluate, roc_curve
 
 t0 = time.time()
 test_scores = [scorer.score(texts[i], explain=False) for i in test_idx]               # explain=False: the score only, which is faster

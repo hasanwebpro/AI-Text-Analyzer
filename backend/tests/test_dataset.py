@@ -3,7 +3,7 @@
 import pandas as pd
 import pytest
 
-from app.training.dataset import DatasetError, clean_dataset, load_dataset
+from app.preprocessing.dataset import DatasetError, clean_dataset, load_dataset
 
 
 def _write(tmp_path, df, name="d.csv"):

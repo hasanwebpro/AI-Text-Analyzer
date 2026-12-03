@@ -1,7 +1,11 @@
 """Read text out of uploaded PDF and Word (.docx) files, in memory, with defences against hostile files.
 
-The file's type is decided from its bytes, never from its name or the Content-Type the client claims.
+ML STEP: data input for inference (deployment).
+
+SECURITY: the file's type is decided from its bytes, never from its name or the Content-Type the client claims.
 Nothing is written to disk. Limits (pages, decompressed size) stop a small file from consuming a lot of memory or time.
+
+SOLID: Open/Closed. ``READERS`` pairs a "is this my format?" check with a reader. A new format is one more pair.
 """
 
 from __future__ import annotations
@@ -9,6 +13,7 @@ from __future__ import annotations
 import io
 import re
 import zipfile
+from collections.abc import Callable
 from dataclasses import dataclass
 
 MAX_PDF_PAGES = 300
@@ -33,6 +38,7 @@ class UnreadableDocumentError(ValueError):
 
 @dataclass(frozen=True)
 class ExtractedDocument:
+    """The text found in an uploaded file, its type and page count."""
     text: str
     kind: str  # "pdf" or "docx"
     pages: int | None
@@ -107,12 +113,34 @@ def _extract_docx(data: bytes) -> ExtractedDocument:
     return ExtractedDocument(text, "docx", None)
 
 
+def _is_pdf(data: bytes) -> bool:
+    return data.startswith(_PDF_MAGIC)
+
+
+def _is_old_doc(data: bytes) -> bool:
+    return data.startswith(_OLE_MAGIC)
+
+
 def _is_docx(data: bytes) -> bool:
+    if not data.startswith(_ZIP_MAGIC):
+        return False
     try:
         with zipfile.ZipFile(io.BytesIO(data)) as archive:
             return "word/document.xml" in archive.namelist()
     except zipfile.BadZipFile:
         return False
+
+
+def _reject_old_doc(data: bytes) -> ExtractedDocument:
+    raise UnsupportedFileError("Old-style .doc files are not supported. In Word, choose Save As and pick .docx, then upload that.")
+
+
+# (is this my format?, read it), checked in order; the first match wins.
+READERS: tuple[tuple[Callable[[bytes], bool], Callable[[bytes], ExtractedDocument]], ...] = (
+    (_is_pdf, _extract_pdf),
+    (_is_old_doc, _reject_old_doc),
+    (_is_docx, _extract_docx),
+)
 
 
 def extract_document(data: bytes) -> ExtractedDocument:
@@ -122,11 +150,7 @@ def extract_document(data: bytes) -> ExtractedDocument:
         UnsupportedFileError: the bytes are neither a PDF nor a .docx.
         UnreadableDocumentError: the document cannot be read (damaged, password-protected, scanned, or over a limit).
     """
-    head = data[:8]
-    if head.startswith(_PDF_MAGIC):
-        return _extract_pdf(data)
-    if head.startswith(_OLE_MAGIC):
-        raise UnsupportedFileError("Old-style .doc files are not supported. In Word, choose Save As and pick .docx, then upload that.")
-    if head.startswith(_ZIP_MAGIC) and _is_docx(data):
-        return _extract_docx(data)
+    for matches, read in READERS:
+        if matches(data):
+            return read(data)
     raise UnsupportedFileError("Only PDF and Word (.docx) files are supported.")

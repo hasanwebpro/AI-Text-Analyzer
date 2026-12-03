@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from app.stats.boosted import BoostedModel
+from app.classifiers.boosted_trees import BoostedModel
 
 NAMES = ("signal", "noise_a", "noise_b", "interacts")
 
@@ -32,7 +32,7 @@ def test_it_separates_classes_that_depend_on_a_feature(model, data):
 
 def test_it_learns_a_relationship_that_a_bell_curve_per_class_cannot(model, data):
     """Feature 3 only means something together with feature 1. Naive Bayes sees two overlapping bell curves and is at chance."""
-    from app.stats.naive_bayes import GaussianNaiveBayes
+    from app.classifiers.naive_bayes import GaussianNaiveBayes
 
     X, y = data
     rng = np.random.default_rng(5)

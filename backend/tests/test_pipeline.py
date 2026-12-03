@@ -6,23 +6,15 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from app.stats.distributions import FAMILIES
-from app.stats.text_features import FEATURE_NAMES, STYLE_FEATURE_NAMES, TextTooShortError
-from app.stats.word_evidence import WordEvidence
-from app.stats.word_model import WordModel
-from app.training.dataset import clean_dataset
-from app.training.pipeline import (
-    DEFAULT_BOOST_DEPTH,
-    SCHEMA_VERSION,
-    assign_folds,
-    learn_tables,
-    measure,
-    passage_training_set,
-    read_passages,
-    stratified_split,
-    train,
-    train_with_model,
-)
+from app.analysis.distributions import FAMILIES
+from app.features.text_features import FEATURE_NAMES, STYLE_FEATURE_NAMES, TextTooShortError
+from app.features.word_evidence import WordEvidence
+from app.features.word_model import WordModel
+from app.model_files import SCHEMA_VERSION
+from app.preprocessing.dataset import clean_dataset
+from app.training.pipeline import DEFAULT_BOOST_DEPTH, train, train_with_model
+from app.training.split import assign_folds, stratified_split
+from app.training.study_set import learn_tables, measure, passage_training_set, read_passages
 
 FAST = {"seed": 42, "test_size": 0.2, "min_words": 20, "n_boot": 60, "cv_folds": 3, "boost_iterations": 40}
 

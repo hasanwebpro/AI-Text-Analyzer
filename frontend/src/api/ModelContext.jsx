@@ -1,9 +1,14 @@
+/**
+ * Shares the trained-model report (measurements, tests, accuracy) with every part of the page.
+ *
+ * SOLID (Dependency Inversion): components ask useModel() for the numbers; they never know how they are fetched.
+ */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { getModelReport } from "./client.js";
 
 const ModelContext = createContext(null);
 
-/** Loads the trained-model report once; the header, Analyze and Statistics pages all read from it. */
+/** Loads the report once; everything below it reads the same copy. */
 export function ModelProvider({ children }) {
   const [state, setState] = useState({ status: "loading", report: null, error: null });
 

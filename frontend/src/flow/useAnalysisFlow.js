@@ -8,6 +8,8 @@ const INITIAL = { phase: "input", text: "", source: null, fileMode: false, readi
 /**
  * The page is one flow: input -> processing -> results. This hook owns that flow so the screens stay simple.
  * Reading a file and scoring it is a single job for the user, so both happen under the processing screen.
+ *
+ * SOLID (Single Responsibility): all the "what happens next" logic is here, none of it in the screens.
  */
 export function useAnalysisFlow() {
   const [state, setState] = useState(INITIAL);

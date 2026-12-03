@@ -1,0 +1,50 @@
+/* Subtle motion and shine. MATERIAL: motion shows what just changed and where to look; it never loops or distracts.
+   Everything plays once (no endless animations), and base.css turns it off for people who ask for reduced motion. */
+
+/* even line lengths in the big headline, so no word is left alone */
+.hero h1, .verdict-text h2 { text-wrap: balance; }
+
+/* content rises into place, one piece after another */
+.hero > *, .results > *, .math > * { animation: rise-in 520ms var(--md-easing-emphasized) both; }
+.hero > :nth-child(2), .results > :nth-child(3), .math > :nth-child(2) { animation-delay: 80ms; }
+.hero > :nth-child(3), .results > :nth-child(4), .math > :nth-child(3) { animation-delay: 160ms; }
+.results > :nth-child(5) { animation-delay: 220ms; }
+@keyframes rise-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+/* one soft light passes across the headline accent */
+.hero-sub { background: linear-gradient(100deg, var(--md-primary) 42%, #6fb2ff 50%, var(--md-primary) 58%); background-size: 260% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: headline-shine 1.8s var(--md-easing-standard) 500ms both; }
+@keyframes headline-shine { from { background-position: 100% 0; } to { background-position: 0 0; } }
+
+/* the answer card: a faint sheen sweeps over it once when a result arrives */
+.verdict { position: relative; overflow: hidden; }
+.verdict::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 38%, rgba(9, 82, 211, 0.09) 48%, rgba(106, 28, 192, 0.09) 54%, transparent 64%); transform: translateX(-100%); animation: sheen 1.4s var(--md-easing-standard) 550ms both; }
+@keyframes sheen { to { transform: translateX(100%); } }
+
+/* main buttons: a glint slides across on hover */
+.btn-primary::after, .btn-tonal::after { content: ""; position: absolute; top: 0; bottom: 0; left: -70%; width: 45%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.45), transparent); transform: skewX(-18deg); transition: left 650ms var(--md-easing-standard); pointer-events: none; }
+.btn-primary:hover:not(:disabled)::after, .btn-tonal:hover::after { left: 130%; }
+
+/* bars grow from where they start */
+.families-fill, .passage-meter span { animation: grow-x 800ms var(--md-easing-emphasized) 350ms both; }
+.families-ai, .passage-meter span { transform-origin: left center; }
+.families-human { transform-origin: right center; }
+@keyframes grow-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* things you can press lift a little */
+.passage-row, .chip-btn, .btn-primary, .btn-tonal, .btn-secondary { transition: transform 200ms var(--md-easing-standard), box-shadow 200ms var(--md-easing-standard), background-color 200ms var(--md-easing-standard); }
+.passage-row:hover:not(:disabled) { transform: translateY(-2px); box-shadow: var(--md-elevation-2); }
+.chip-btn:hover, .btn-tonal:hover { transform: translateY(-1px); box-shadow: var(--md-elevation-1); }
+.btn-primary:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(9, 82, 211, 0.32); }
+
+/* a small arrow on "show the math" that turns over when it is open */
+.math-toggle { gap: 12px; }
+.math-toggle > .chevron { width: 9px; height: 9px; border: solid currentColor; border-width: 0 2.5px 2.5px 0; transform: translateY(-2px) rotate(45deg); transition: transform 300ms var(--md-easing-emphasized); }
+.math-toggle[aria-expanded="true"] > .chevron { transform: translateY(2px) rotate(-135deg); }
+
+@media (forced-colors: active) {
+  .hero-sub { background: none; color: CanvasText; }
+}
+@media print {
+  .results > *, .math > * { animation: none !important; }
+  .verdict::after { display: none; }
+}

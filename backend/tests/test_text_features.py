@@ -4,7 +4,7 @@ import math
 
 import pytest
 
-from app.stats.text_features import (
+from app.features.text_features import (
     FEATURE_NAMES,
     STYLE_FEATURE_NAMES,
     TextTooShortError,
@@ -14,9 +14,9 @@ from app.stats.text_features import (
     style_features,
     tokenize_words,
 )
-from app.stats.word_evidence import WordEvidence
-from app.stats.word_model import WordModel
-from app.stats.word_tables import WordTables
+from app.features.word_evidence import WordEvidence
+from app.features.word_model import WordModel
+from app.features.word_tables import WordTables
 
 CORPUS = [["the", "cat", "sat", "down", "dog", "ran", "away"], ["a", "b", "c"], ["well", "yes", "no", "maybe", "really"]]
 
@@ -116,7 +116,7 @@ def test_features_are_finite_numbers(tables):
 
 
 # ---------------------------------------------------------------- structured text: headings, bullets, paragraphs (ChatGPT output, Word and PDF text)
-from app.stats.text_features import count_sentences, sentence_spans  # noqa: E402
+from app.features.text_features import count_sentences, sentence_spans  # noqa: E402
 
 
 def _pieces(text):

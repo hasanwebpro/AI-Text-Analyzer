@@ -72,8 +72,7 @@ vi.mock("./api/ModelContext.jsx", () => ({
   useModel: () => ({ status: "ready", report }),
   ModelProvider: ({ children }) => children,
 }));
-vi.mock("./sections/HowItWorks.jsx", () => ({ default: () => <section id="how-it-works"><h2>How it works</h2></section> }));
-vi.mock("./sections/Labs.jsx", () => ({ default: () => <section id="labs"><h2>Play with the math</h2></section> }));
+vi.mock("./method/HowItWorks.jsx", () => ({ default: () => <section id="how-it-works"><h2>How it works</h2></section> }));
 vi.mock("./api/client.js", async (importOriginal) => ({ ...(await importOriginal()), createAnalysis: vi.fn(), createExtraction: vi.fn() }));
 const { createAnalysis, createExtraction } = await import("./api/client.js");
 
@@ -98,20 +97,11 @@ describe("the one-page flow", () => {
       expect(button).toBeEnabled();
     });
 
-    it("credits the datasets the model and the examples come from", () => {
+    it("keeps the landing page to the essentials, with no small print around the text box", () => {
       renderApp();
-      const footer = document.querySelector("footer");
-      expect(footer.textContent).toContain("HC3");
-      expect(footer.textContent).toContain("CC BY-SA 4.0");
-      expect(footer.textContent).toContain("Kaggle");
-      expect(within(footer).getByRole("link", { name: /HC3/ })).toHaveAttribute("href", "https://huggingface.co/datasets/Hello-SimpleAI/HC3");
-      expect(footer.textContent).toContain("llm-generated-texts");
-      expect(footer.textContent).toContain("no license stated"); // said openly, not hidden
-    });
-
-    it("says how well the tool did on texts it had never seen", () => {
-      renderApp();
-      expect(screen.getByText(/right 89% of the time/).textContent).toContain("3,954 texts it had never seen");
+      expect(document.querySelector("footer")).toBeNull();
+      expect(screen.queryByText(/Private by design/)).not.toBeInTheDocument();
+      expect(screen.queryByText(/texts it had never seen/)).not.toBeInTheDocument();
     });
 
     it("fills the box with an example text when one is picked", async () => {
@@ -142,9 +132,7 @@ describe("the one-page flow", () => {
       expect(screen.getByRole("img", { name: /82% estimated chance/ })).toBeInTheDocument();
       expect(screen.getByText(/texts it had never seen, this tool was right/).textContent).toContain("83%");
       expect(document.querySelectorAll("mark.passage")).toHaveLength(2);
-      expect(screen.getByRole("heading", { name: "Why this score" })).toBeInTheDocument();
-      expect(screen.getByRole("heading", { name: "How it works" })).toBeInTheDocument(); // statistics live on the same screen
-      expect(screen.getByRole("heading", { name: "Play with the math" })).toBeInTheDocument();
+      expect(screen.queryByRole("heading", { name: "Why this score" })).not.toBeInTheDocument(); // the math waits until asked
       expect(createAnalysis).toHaveBeenCalledWith(TEXT, null, expect.any(AbortSignal));
     });
 
@@ -155,6 +143,28 @@ describe("the one-page flow", () => {
       await userEvent.click(screen.getByRole("button", { name: "Analyze" }));
       await screen.findByRole("heading", { name: heading }, { timeout: 4000 });
     };
+    const openMath = () => userEvent.click(screen.getByRole("button", { name: "Show the math behind this score" }));
+
+    it("keeps the statistics folded away until asked, and has no math labs", async () => {
+      await showResults();
+      expect(screen.queryByRole("heading", { name: "How it works" })).not.toBeInTheDocument();
+      await openMath();
+      expect(screen.getByRole("heading", { name: "Why this score" })).toBeInTheDocument();
+      expect(screen.getByRole("heading", { name: "How it works" })).toBeInTheDocument(); // still on the same screen
+      expect(screen.getByRole("button", { name: "Hide the math" })).toHaveAttribute("aria-expanded", "true");
+      expect(screen.queryByRole("heading", { name: "Play with the math" })).not.toBeInTheDocument();
+      expect(screen.queryByRole("link", { name: "Math labs" })).not.toBeInTheDocument();
+    });
+
+    it("lists every passage beside the text, so one can be picked from the list", async () => {
+      await showResults();
+      const list = screen.getByRole("list", { name: "Passages" });
+      const items = within(list).getAllByRole("button");
+      expect(items.map((b) => b.textContent)).toEqual(["Passage 190%", "Passage 230%"]);
+      await userEvent.click(items[1]);
+      expect(screen.getByRole("region", { name: "Why passage 2 scored 30.0%" })).toBeInTheDocument();
+      expect(items[1]).toHaveAttribute("aria-pressed", "true");
+    });
 
     it("sums up what moved the score, one bar per family of measurements", async () => {
       await showResults();
@@ -189,6 +199,7 @@ describe("the one-page flow", () => {
 
     it("shows the strongest evidence first and folds the rest until asked", async () => {
       await showResults();
+      await openMath();
       const ledger = document.querySelector(".ledger");
       const labels = () => [...ledger.querySelectorAll(".ledger-row .ledger-label strong")].map((el) => el.textContent);
       expect(labels()).toEqual([
@@ -203,6 +214,7 @@ describe("the one-page flow", () => {
 
     it("names the everyday words that leaned each way", async () => {
       await showResults();
+      await openMath();
       const card = document.getElementById("words");
       expect(within(card).getByRole("heading", { name: "Everyday words" })).toBeInTheDocument();
       expect(card.querySelector(".takeaway").textContent).toBe("“important” and “can” are more common in AI text; “i” in human text.");
@@ -219,6 +231,17 @@ describe("the one-page flow", () => {
       expect(card.querySelector(".feature-card h4").textContent).toBe("Label word_evidence"); // the strongest evidence leads
       expect(card.querySelectorAll("details tbody tr:not(.family-row)")).toHaveLength(8);
       expect(card.querySelectorAll("details .family-row")).toHaveLength(2);
+    });
+
+    it("credits the datasets the model and the examples come from, under the results", async () => {
+      await showResults();
+      const footer = document.querySelector("footer");
+      expect(footer.textContent).toContain("HC3");
+      expect(footer.textContent).toContain("CC BY-SA 4.0");
+      expect(footer.textContent).toContain("Kaggle");
+      expect(within(footer).getByRole("link", { name: /HC3/ })).toHaveAttribute("href", "https://huggingface.co/datasets/Hello-SimpleAI/HC3");
+      expect(footer.textContent).toContain("llm-generated-texts");
+      expect(footer.textContent).toContain("no license stated"); // said openly, not hidden
     });
 
     it("offers the result as a PDF report", async () => {
