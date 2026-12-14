@@ -1,5 +1,7 @@
 # AI Text Analyzer
 
+**Try it live:** https://ai-text-analyzer-silk.vercel.app
+
 A one-page web app that reads a text (pasted, or from a **PDF or Word file**) and gives an **AI-likelihood score from 0% to 100%**, built from probability and statistics so that every number can be explained, down to the single passage and the single word.
 Project for *Probability and Statistics* ("A Human-vs-AI Writing Score Generator Using Probability and Statistics").
 
