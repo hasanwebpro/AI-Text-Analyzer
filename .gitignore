@@ -26,6 +26,5 @@ Thumbs.db
 ~$*
 *.log
 
-# Vercel builds the web page into public/
-public/
+# Vercel
 .vercel/
