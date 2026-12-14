@@ -117,6 +117,10 @@ docs/        GUIDE.md, slides/, report/, ARCHITECTURE.md, API.md
 run.bat      starts the app
 ```
 
+## Put it online (Vercel)
+
+On [vercel.com/new](https://vercel.com/new), sign in with GitHub, import this repository and press **Deploy**. The settings are read from `vercel.json`; nothing needs to be typed.
+
 ## Security and privacy notes
 
 - Text and uploaded files are processed in memory, never stored or logged (only sizes and the resulting probability are logged).

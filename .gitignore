@@ -25,3 +25,7 @@ Thumbs.db
 # Office lock files and logs
 ~$*
 *.log
+
+# Vercel builds the web page into public/
+public/
+.vercel/
