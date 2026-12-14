@@ -21,7 +21,8 @@ from docx.oxml.ns import qn
 from docx.shared import Inches, Mm, Pt, RGBColor
 
 FONT = "Times New Roman"
-LINE = 0.95  # a little under single spacing, so the larger type still fits the page limit
+AUTHOR_SHADE = "F2F2F2"  # light grey band behind the author names
+LINE = 0.93  # a little under single spacing, so the larger type still fits the page limit
 PAGE_W, PAGE_H = Mm(210), Mm(297)
 MARGIN_TOP, MARGIN_BOTTOM, MARGIN_SIDE = Mm(19), Mm(19), Mm(14.32)
 COLUMN_GAP = Mm(4.22)
@@ -269,9 +270,9 @@ class Paper:
         _paragraph_format(normal)
         spec = {
             "Paper Title": (23, True, False, False, dict(align=WD_ALIGN_PARAGRAPH.CENTER, after=10)),
-            "Author": (12, False, False, False, dict(align=WD_ALIGN_PARAGRAPH.CENTER)),
+            "Author": (12, True, False, False, dict(align=WD_ALIGN_PARAGRAPH.CENTER)),
             "Affiliation": (11, False, True, False, dict(align=WD_ALIGN_PARAGRAPH.CENTER)),
-            "Abstract": (10, True, False, False, dict(first=0.14, after=4)),
+            "Abstract": (11, True, False, False, dict(first=0.14, after=4)),
             "Body": (11, False, False, False, dict(first=0.17, line=1.0)),
             "Body No Indent": (11, False, False, False, dict()),
             "List Item": (11, False, False, False, dict(left=0.34, first=-0.17)),
@@ -322,9 +323,23 @@ class Paper:
                 cell = cells[first].merge(cells[first + 1])
                 top = cell.paragraphs[0]
                 top.style = self.doc.styles["Author"]
-                top.add_run(name)
+                run = top.add_run(name)
+                if len(name) > 28:  # condensed a little so the longest name stays on one line
+                    spacing = OxmlElement("w:spacing")
+                    _set(spacing, "w:val", "-8")
+                    run._r.get_or_add_rPr().append(spacing)
                 bottom = cell.add_paragraph(style="Affiliation")
-                bottom.add_run(roll)
+                bottom.add_run(roll).bold = True
+            for cell in row.cells:
+                self._shade(cell, AUTHOR_SHADE)
+
+    def _shade(self, cell: object, colour: str) -> None:
+        properties = cell._tc.get_or_add_tcPr()
+        if properties.find(qn("w:shd")) is None:
+            shade = OxmlElement("w:shd")
+            for key, value in (("w:val", "clear"), ("w:color", "auto"), ("w:fill", colour)):
+                _set(shade, key, value)
+            properties.append(shade)
 
     def _columns(self, section: object, count: int) -> None:
         cols = _child(section._sectPr, "w:cols")

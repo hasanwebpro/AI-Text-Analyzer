@@ -29,6 +29,7 @@ TEAM: list[tuple[str, str]] = [
     ("Muhammad Ahmed", "23FA-052-SE"),
     ("Syed Muhammad Haider Ali Naqvi", "23SP-032-SE"),
     ("Muhammad Suhaib", "23SP-111-CS"),
+    ("Ahmed Shah", "23FA-054-SE"),
 ]
 # GitHub link printed in the Implementation subsection; None leaves it out.
 REPOSITORY_URL: str | None = "https://github.com/hasanwebpro/AI-Text-Analyzer"
@@ -155,8 +156,7 @@ def front_matter(paper: Paper, m: dict, facts: dict) -> None:
         f"trees on {count(m['source']['cleaning']['rows_out'])} texts from nine kinds of writing to combine the measurements. "
         "Platt scaling turns their output into a probability, and Shapley values split each passage’s score among the "
         "measurements so that the parts add up exactly. "
-        f"On {count(m['split']['test_rows'])} held-out texts the score reaches {pct(text['confusion']['accuracy'])} accuracy "
-        f"(AUC {text['auc']:.3f}; 95% interval {text['auc_ci_low']:.3f} to {text['auc_ci_high']:.3f}), with an expected "
+        f"On {count(m['split']['test_rows'])} held-out texts the score reaches {pct(text['confusion']['accuracy'])} accuracy, with an expected "
         f"calibration error of {cal['ece']:.3f}. For single passages of 40 to 60 words, balanced accuracy falls to "
         f"{pct(passages['balanced_accuracy'])}. Eleven of the 18 measurements point in opposite directions in different kinds of "
         "writing, which helps explain why Naive Bayes, the model first proposed, manages only "
