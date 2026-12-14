@@ -21,8 +21,9 @@ from docx.oxml.ns import qn
 from docx.shared import Inches, Mm, Pt, RGBColor
 
 FONT = "Times New Roman"
+LINE = 0.95  # a little under single spacing, so the larger type still fits the page limit
 PAGE_W, PAGE_H = Mm(210), Mm(297)
-MARGIN_TOP, MARGIN_BOTTOM, MARGIN_SIDE = Mm(19), Mm(43), Mm(14.32)
+MARGIN_TOP, MARGIN_BOTTOM, MARGIN_SIDE = Mm(19), Mm(19), Mm(14.32)
 COLUMN_GAP = Mm(4.22)
 TEXT_WIDTH_IN = (210 - 2 * 14.32) / 25.4
 COLUMN_WIDTH_IN = (TEXT_WIDTH_IN - 4.22 / 25.4) / 2
@@ -101,10 +102,9 @@ def _el(tag: str, *children: object) -> object:
 def mr(text: str, plain: bool = False) -> object:
     """A math run; ``plain`` keeps it upright (function names, labels such as AI)."""
     run = OxmlElement("m:r")
-    if plain:
-        style = OxmlElement("m:sty")
-        style.set(_m("val"), "p")
-        run.append(_el("rPr", style))
+    style = OxmlElement("m:sty")
+    style.set(_m("val"), "b" if plain else "bi")  # bold upright, or bold italic for variables
+    run.append(_el("rPr", style))
     word_props = OxmlElement("w:rPr")
     fonts = OxmlElement("w:rFonts")
     fonts.set(qn("w:ascii"), "Cambria Math")
@@ -216,7 +216,7 @@ def _paragraph_format(style: object, align: int = WD_ALIGN_PARAGRAPH.JUSTIFY, be
     fmt.alignment = align
     fmt.space_before, fmt.space_after = Pt(before), Pt(after)
     fmt.first_line_indent, fmt.left_indent, fmt.right_indent = Inches(first), Inches(left), Inches(0)
-    fmt.line_spacing = line
+    fmt.line_spacing = line * LINE
     fmt.keep_with_next = keep_next
     fmt.widow_control = True
 
@@ -265,25 +265,25 @@ class Paper:
             return style
 
         normal = styles["Normal"]
-        _font(normal, 10)
+        _font(normal, 11)
         _paragraph_format(normal)
         spec = {
-            "Paper Title": (22, False, False, False, dict(align=WD_ALIGN_PARAGRAPH.CENTER, after=10)),
-            "Author": (11, False, False, False, dict(align=WD_ALIGN_PARAGRAPH.CENTER)),
-            "Affiliation": (10, False, True, False, dict(align=WD_ALIGN_PARAGRAPH.CENTER)),
-            "Abstract": (9, True, False, False, dict(first=0.14, after=4)),
-            "Body": (10, False, False, False, dict(first=0.17, line=1.0)),
-            "Body No Indent": (10, False, False, False, dict()),
-            "List Item": (10, False, False, False, dict(left=0.34, first=-0.17)),
-            "Equation": (10, False, False, False, dict(align=WD_ALIGN_PARAGRAPH.LEFT, before=4, after=4)),
-            "Figure": (8, False, False, False, dict(align=WD_ALIGN_PARAGRAPH.CENTER, before=6, keep_next=True)),
-            "Caption": (8, False, False, False, dict(before=2, after=8)),
-            "Table Number": (8, False, False, False, dict(align=WD_ALIGN_PARAGRAPH.CENTER, before=8, keep_next=True)),
-            "Table Title": (8, False, False, True, dict(align=WD_ALIGN_PARAGRAPH.CENTER, after=3, keep_next=True)),
-            "Table Text": (8, False, False, False, dict(align=WD_ALIGN_PARAGRAPH.LEFT)),
-            "Table Note": (7.5, False, False, False, dict(before=2, after=8)),
+            "Paper Title": (23, True, False, False, dict(align=WD_ALIGN_PARAGRAPH.CENTER, after=10)),
+            "Author": (12, False, False, False, dict(align=WD_ALIGN_PARAGRAPH.CENTER)),
+            "Affiliation": (11, False, True, False, dict(align=WD_ALIGN_PARAGRAPH.CENTER)),
+            "Abstract": (10, True, False, False, dict(first=0.14, after=4)),
+            "Body": (11, False, False, False, dict(first=0.17, line=1.0)),
+            "Body No Indent": (11, False, False, False, dict()),
+            "List Item": (11, False, False, False, dict(left=0.34, first=-0.17)),
+            "Equation": (11, True, False, False, dict(align=WD_ALIGN_PARAGRAPH.LEFT, before=4, after=4)),
+            "Figure": (9, False, False, False, dict(align=WD_ALIGN_PARAGRAPH.CENTER, before=6, keep_next=True)),
+            "Caption": (9, False, False, False, dict(before=2, after=8)),
+            "Table Number": (9, True, False, False, dict(align=WD_ALIGN_PARAGRAPH.CENTER, before=8, keep_next=True)),
+            "Table Title": (9, True, False, False, dict(align=WD_ALIGN_PARAGRAPH.CENTER, after=3, keep_next=True)),
+            "Table Text": (9, False, False, False, dict(align=WD_ALIGN_PARAGRAPH.LEFT)),
+            "Table Note": (8.5, False, False, False, dict(before=2, after=8)),
             # Left-aligned: justifying lines that end in long web addresses leaves wide gaps.
-            "Reference": (8, False, False, False, dict(align=WD_ALIGN_PARAGRAPH.LEFT, left=0.25, first=-0.25, line=0.92)),
+            "Reference": (9, False, False, False, dict(align=WD_ALIGN_PARAGRAPH.LEFT, left=0.25, first=-0.25, line=0.92)),
         }
         for name, (size, bold, italic, caps, paragraph) in spec.items():
             style = make(name)
@@ -291,18 +291,17 @@ class Paper:
             _paragraph_format(style, **paragraph)
             if name in _NO_HYPHENATION:
                 _suppress_hyphenation(style)
-        for name, size, italic, caps, align, before, after in (
-            ("Heading 1", 10, False, True, WD_ALIGN_PARAGRAPH.CENTER, 8, 4),
-            ("Heading 2", 10, True, False, WD_ALIGN_PARAGRAPH.LEFT, 5, 2),
+        for name, align, before, after in (
+            ("Heading 1", WD_ALIGN_PARAGRAPH.CENTER, 8, 4),
+            ("Heading 2", WD_ALIGN_PARAGRAPH.LEFT, 5, 2),
         ):
             style = styles[name]
-            _font(style, size, False, italic, caps)
+            _font(style, 11, bold=True)
             _paragraph_format(style, align=align, before=before, after=after, keep_next=True)
             _suppress_hyphenation(style)
 
-    def author_grid(self, authors: Sequence[tuple[str | None, str | None]]) -> None:
-        """IEEE author blocks, three to a row with a short last row centred. Each author is (name, roll number); ``None``
-        becomes a grey click-to-type slot that takes normal formatting once a name is typed into it."""
+    def author_grid(self, authors: Sequence[tuple[str, str]]) -> None:
+        """IEEE author blocks, three to a row with a short last row centred. Each author is (name, roll number)."""
         rows = [list(authors[i : i + 3]) for i in range(0, len(authors), 3)]
         table = self.doc.add_table(rows=len(rows), cols=6)  # half-column grid, so a short row can be centred
         table.alignment = WD_TABLE_ALIGNMENT.CENTER
@@ -311,7 +310,7 @@ class Paper:
         if style is not None:
             props.remove(style)
         self._table_width(table, [TEXT_WIDTH_IN / 6] * 6)
-        self._cell_margins(table, 40)
+        self._cell_margins(table, 0)
         number = 0
         for row, members in zip(table.rows, rows, strict=True):
             self._cant_split(row)
@@ -323,56 +322,9 @@ class Paper:
                 cell = cells[first].merge(cells[first + 1])
                 top = cell.paragraphs[0]
                 top.style = self.doc.styles["Author"]
-                if name:
-                    top.add_run(name)
-                else:
-                    self._slot(top, f"Member {number} name", "Author", 100 + number)
+                top.add_run(name)
                 bottom = cell.add_paragraph(style="Affiliation")
-                bottom.paragraph_format.space_after = Pt(4)
-                bottom.add_run("Roll No. ")
-                if roll:
-                    bottom.add_run(roll)
-                else:
-                    self._slot(bottom, "roll number", "Affiliation", 200 + number)
-
-    def _slot(self, paragraph: object, hint: str, style: str, identifier: int) -> None:
-        """A plain-text content control showing ``hint`` until someone types over it."""
-        size = self.doc.styles[style].font.size.pt
-
-        def run_properties(colour: str | None) -> object:
-            properties = OxmlElement("w:rPr")
-            fonts = OxmlElement("w:rFonts")
-            for key in ("w:ascii", "w:hAnsi", "w:cs"):
-                _set(fonts, key, FONT)
-            properties.append(fonts)
-            if style == "Affiliation":
-                properties.append(OxmlElement("w:i"))
-            if colour:
-                shade = OxmlElement("w:color")
-                _set(shade, "w:val", colour)
-                properties.append(shade)
-            height = OxmlElement("w:sz")
-            _set(height, "w:val", str(int(size * 2)))
-            properties.append(height)
-            return properties
-
-        control, settings, content = OxmlElement("w:sdt"), OxmlElement("w:sdtPr"), OxmlElement("w:sdtContent")
-        settings.append(run_properties(None))  # formatting of whatever gets typed
-        alias = OxmlElement("w:alias")
-        _set(alias, "w:val", hint)
-        control_id = OxmlElement("w:id")
-        _set(control_id, "w:val", str(identifier))
-        for child in (alias, control_id, OxmlElement("w:showingPlcHdr"), OxmlElement("w:text")):
-            settings.append(child)
-        run = OxmlElement("w:r")
-        run.append(run_properties("808080"))
-        text = OxmlElement("w:t")
-        text.text = f"[{hint}]"
-        run.append(text)
-        content.append(run)
-        control.append(settings)
-        control.append(content)
-        paragraph._p.append(control)
+                bottom.add_run(roll)
 
     def _columns(self, section: object, count: int) -> None:
         cols = _child(section._sectPr, "w:cols")
@@ -435,9 +387,9 @@ class Paper:
         p._p.append(hyperlink)
 
     def labelled(self, label: str, text: str, style: str = "Abstract") -> object:
-        """'Abstract—...' / 'Index Terms—...' lead-ins."""
+        """'Abstract: ...' / 'Keywords: ...' lead-ins."""
         p = self.doc.add_paragraph(style=style)
-        lead = p.add_run(label + "—")
+        lead = p.add_run(label + ": ")
         lead.bold, lead.italic = True, True
         self._runs(p, text)
         return p

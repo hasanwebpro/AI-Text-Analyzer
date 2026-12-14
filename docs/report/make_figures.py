@@ -59,12 +59,12 @@ def style() -> None:
         "font.family": "serif",
         "font.serif": ["Times New Roman", "DejaVu Serif"],
         "mathtext.fontset": "stix",
-        "font.size": 8,
-        "axes.titlesize": 8,
-        "axes.labelsize": 8,
-        "xtick.labelsize": 7,
-        "ytick.labelsize": 7,
-        "legend.fontsize": 7,
+        "font.size": 9,
+        "axes.titlesize": 9,
+        "axes.labelsize": 9,
+        "xtick.labelsize": 8,
+        "ytick.labelsize": 8,
+        "legend.fontsize": 8,
         "axes.edgecolor": "#9a988f",
         "axes.linewidth": 0.6,
         "axes.labelcolor": INK,
@@ -105,10 +105,10 @@ def pipeline(model: dict) -> None:
     def box(x: float, y: float, w: float, h: float, text: str, fill: str = "white", bold: str | None = None) -> None:
         ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0,rounding_size=5", linewidth=0.8, edgecolor="#55534e", facecolor=fill))
         if bold:
-            ax.text(x + w / 2, y + h - 12, bold, ha="center", va="center", fontsize=7.6, fontweight="bold")
-            ax.text(x + w / 2, y + (h - 18) / 2, text, ha="center", va="center", fontsize=6.8, linespacing=1.3)
+            ax.text(x + w / 2, y + h - 12, bold, ha="center", va="center", fontsize=8.6, fontweight="bold")
+            ax.text(x + w / 2, y + (h - 18) / 2, text, ha="center", va="center", fontsize=7.8, linespacing=1.3)
         else:
-            ax.text(x + w / 2, y + h / 2, text, ha="center", va="center", fontsize=6.8, linespacing=1.3)
+            ax.text(x + w / 2, y + h / 2, text, ha="center", va="center", fontsize=7.8, linespacing=1.3)
 
     def arrow(start: tuple[float, float], end: tuple[float, float]) -> None:
         ax.add_patch(FancyArrowPatch(start, end, arrowstyle="-|>", mutation_scale=7, linewidth=0.8, color="#55534e", shrinkA=0, shrinkB=0))
@@ -130,9 +130,9 @@ def pipeline(model: dict) -> None:
         arrow((x + width, y + h / 2), (x + width + gap, y + h / 2))
 
     # Supporting parts, below the steps they feed or explain.
-    box(xs[1] + 20, 8, width + 88, 42, "word tables learned from study texts only\n(word evidence cross-fitted over 5 folds)", fill=NEUTRAL)
+    box(xs[1] - 8, 8, width + 124, 42, "word tables learned from study texts only\n(word evidence cross-fitted over 5 folds)", fill=NEUTRAL)
     arrow((xs[2] + width / 2, 50), (xs[2] + width / 2, y))
-    box(xs[3], 8, width + 40, 42, "Shapley values split each\npassage score into 18 shares", fill=NEUTRAL)
+    box(xs[3] + 6, 8, width + 58, 42, "Shapley values split each\npassage score into 18 shares", fill=NEUTRAL)
     arrow((xs[3] + width / 2, y), (xs[3] + width / 2, 50))
     box(xs[5] + 8, 3, width * 2 + gap - 8, 52, "below 35%: likely human\n35% to 65%: cannot tell\nabove 65%: likely AI", fill=NEUTRAL)
     arrow((xs[6] + width / 2, y), (xs[6] + width / 2, 55))
@@ -180,7 +180,7 @@ def effect_heatmap(model: dict) -> None:
     columns = ["All"] + [KIND_LABELS[k] for k in kinds]
 
     fig = plt.figure(figsize=(PAGE, 3.3))
-    ax = fig.add_axes((0.19, 0.02, 0.69, 0.865))
+    ax = fig.add_axes((0.205, 0.02, 0.675, 0.865))
     n_rows, n_cols = table.shape
     positions = np.arange(n_cols, dtype=float)
     positions[1:] += 0.22  # a gap sets the pooled column apart
@@ -194,13 +194,14 @@ def effect_heatmap(model: dict) -> None:
             text = f"{value:+.2f}".replace("-", "−")
             if abs(value) < 0.005:
                 text = "0.00"
-            ax.text(x + 0.5, i + 0.5, text, ha="center", va="center", fontsize=6.3,
+            ax.text(x + 0.5, i + 0.5, text, ha="center", va="center", fontsize=7.3,
                     color="white" if abs(value) > 0.8 else INK)
     ax.set_xlim(0, positions[-1] + 1)
     ax.set_ylim(n_rows, 0)
     ax.set_xticks(positions + 0.5, columns)
     ax.xaxis.tick_top()
     ax.tick_params(axis="both", length=0)
+    ax.tick_params(axis="x", labelsize=7.3)  # column names must not touch
     labels = [LABELS[f] + (" †" if reverses(model["effects_by_source"][f]) else "") for f in features]
     ax.set_yticks(np.arange(n_rows) + 0.5, labels)
     for spine in ax.spines.values():
@@ -212,13 +213,13 @@ def effect_heatmap(model: dict) -> None:
             ax.plot([0, positions[-1] + 1], [end, end], color="white", linewidth=2.2, solid_capstyle="butt")
             ax.plot([0, positions[-1] + 1], [end, end], color="#8d8b83", linewidth=0.5)
         fig.text(0.886, ax.get_position().y1 - (start + end) / 2 / n_rows * ax.get_position().height, family["label"],
-                 rotation=0, ha="left", va="center", fontsize=6.5, color=MUTED)
+                 rotation=0, ha="left", va="center", fontsize=7.5, color=MUTED)
         start = end
-    fig.text(0.19, 0.955, "Cohen's $d$ (human minus AI):", ha="left", va="center", fontsize=7.2)
-    for x_pos, colour, text in ((0.375, HUMAN, "higher in human passages (+)"), (0.605, AI, "higher in AI passages (−)")):
+    fig.text(0.19, 0.955, "Cohen's $d$ (human minus AI):", ha="left", va="center", fontsize=8.2)
+    for x_pos, colour, text in ((0.39, HUMAN, "higher in human passages (+)"), (0.61, AI, "higher in AI passages (−)")):
         fig.patches.append(Rectangle((x_pos, 0.945), 0.014, 0.02, transform=fig.transFigure, facecolor=colour, edgecolor="none"))
-        fig.text(x_pos + 0.019, 0.955, text, ha="left", va="center", fontsize=7.2)
-    fig.text(0.82, 0.955, "† sign reverses", ha="left", va="center", fontsize=7.2)
+        fig.text(x_pos + 0.019, 0.955, text, ha="left", va="center", fontsize=8.2)
+    fig.text(0.835, 0.955, "† sign reverses", ha="left", va="center", fontsize=8.2)
     save(fig, "fig3_effects.png")
 
 
@@ -233,14 +234,14 @@ def roc(model: dict) -> None:
     text = model["evaluation"]["text_level"]
     fpr_point, tpr_point = 1 - text["specificity"], text["recall"]
     ax.plot(fpr_point, tpr_point, "o", color="white", markeredgecolor=INK, markeredgewidth=1.4, markersize=5.5)
-    ax.annotate("0.5 threshold", (fpr_point, tpr_point), xytext=(0.2, 0.893), textcoords="data", fontsize=7, va="center",
+    ax.annotate("0.5 threshold", (fpr_point, tpr_point), xytext=(0.2, 0.893), textcoords="data", fontsize=8, va="center",
                 arrowprops={"arrowstyle": "-", "color": MUTED, "linewidth": 0.6})
     ax.set_xlim(0, 1)
     ax.set_ylim(0, 1.01)
     ax.set_xlabel("False-positive rate (human flagged as AI)")
     ax.set_ylabel("True-positive rate (AI caught)")
     ax.grid(True)
-    ax.legend(loc="lower right", labelspacing=0.2, borderaxespad=0.2, handlelength=1.6, fontsize=6.6)
+    ax.legend(loc="lower right", labelspacing=0.2, borderaxespad=0.2, handlelength=1.6, fontsize=7.6)
     despine(ax)
     save(fig, "fig4_roc.png")
 
@@ -264,7 +265,7 @@ def reliability(model: dict) -> None:
     counts = [b["count"] for b in bins]
     bottom.bar(centres, counts, width=0.085, color="#b9b7ae")
     for x, n in zip(centres, counts, strict=True):
-        bottom.text(x, n + 60, f"{n:,}", ha="center", va="bottom", fontsize=5.8, color=MUTED)
+        bottom.text(x, n + 60, f"{n:,}", ha="center", va="bottom", fontsize=6.8, color=MUTED)
     bottom.set_ylim(0, max(counts) * 1.32)
     bottom.set_xlim(0, 1)
     bottom.set_xlabel("Predicted probability of AI (10 bins)")
@@ -281,11 +282,11 @@ def unseen(model: dict) -> None:
     order = sorted(KIND_LABELS, key=lambda k: never[k]["balanced_accuracy"])
     fig, ax = plt.subplots(figsize=(COLUMN, 2.25), layout="constrained")
     ax.axvline(0.5, color="#a3a198", linestyle="--", linewidth=0.9)
-    ax.text(0.503, -0.75, "chance", fontsize=6.5, color=MUTED, ha="left", va="center")
+    ax.text(0.497, -0.7, "chance", fontsize=7.5, color=MUTED, ha="right", va="center")
     for row, kind in enumerate(order):
         a, b = studied[kind]["balanced_accuracy"], never[kind]["balanced_accuracy"]
         ax.plot([b, a], [row, row], color="#c9c7be", linewidth=2.4, zorder=1, solid_capstyle="butt")
-        ax.text(max(a, b) + 0.015, row, f"{a * 100:.0f} / {b * 100:.0f}", va="center", ha="left", fontsize=6.5, color=MUTED,
+        ax.text(max(a, b) + 0.015, row, f"{a * 100:.0f} / {b * 100:.0f}", va="center", ha="left", fontsize=7.5, color=MUTED,
                 bbox={"facecolor": "white", "edgecolor": "none", "pad": 0.6}, zorder=4)
     ax.scatter([studied[k]["balanced_accuracy"] for k in order], range(len(order)), marker="o", s=24, color=INK, zorder=3,
                label="Kind studied")
@@ -293,11 +294,11 @@ def unseen(model: dict) -> None:
                edgecolor=INK, linewidth=1.1, zorder=3, label="Kind never studied")
     ax.set_yticks(range(len(order)), [KIND_LABELS[k] for k in order])
     ax.set_ylim(len(order) - 0.4, -1.0)
-    ax.set_xlim(0.45, 1.09)
+    ax.set_xlim(0.42, 1.09)
     ax.set_xticks([0.5, 0.6, 0.7, 0.8, 0.9, 1.0], ["50%", "60%", "70%", "80%", "90%", "100%"])
     ax.set_xlabel("Balanced accuracy on held-out texts")
     ax.grid(True, axis="x")
-    ax.legend(loc="upper center", bbox_to_anchor=(0.45, 1.1), ncols=2, handletextpad=0.3, columnspacing=1.2)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, 1.13), ncols=2, handletextpad=0.3, columnspacing=1.2)
     despine(ax)
     ax.spines["left"].set_visible(False)
     ax.tick_params(axis="y", length=0)
@@ -334,12 +335,12 @@ def waterfall(store: ModelStore) -> dict:
     for i, (label, value, start) in enumerate(rows):
         if value is None:
             ax.plot([start, start], [i - 0.35, i + 0.35], color=INK, linewidth=2.0)
-            ax.text(start + span * 0.03, i, f"{start:+.2f}".replace("-", "−"), va="center", ha="left", fontsize=6.8, fontweight="bold")
+            ax.text(start + span * 0.03, i, f"{start:+.2f}".replace("-", "−"), va="center", ha="left", fontsize=7.8, fontweight="bold")
             continue
         colour = AI if value > 0 else HUMAN
         ax.barh(i, value, left=start, height=0.62, color=colour, hatch="////" if value > 0 else None, edgecolor="white", linewidth=0.3)
         end = start + value
-        ax.text(max(start, end) + span * 0.03, i, f"{value:+.2f}".replace("-", "−"), va="center", ha="left", fontsize=6.8)
+        ax.text(max(start, end) + span * 0.03, i, f"{value:+.2f}".replace("-", "−"), va="center", ha="left", fontsize=7.8)
         ax.plot([end, end], [i + 0.31, i + 0.69], color="#9a988f", linewidth=0.5)
     ax.set_yticks(range(len(rows)), [r[0] for r in rows])
     ax.set_ylim(len(rows) - 0.4, -0.6)

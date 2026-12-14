@@ -22,9 +22,14 @@ FIGURES = HERE / "figures"
 OUTPUT = HERE / "AI_Text_Analyzer_IEEE_Report.docx"
 TITLE = "AI Text Analyzer: A Human-vs-AI Writing Score Generator Using Probability and Statistics"
 AUTHOR = "Syed Hassan Bukhari"
-# The team, in the order printed: (name, roll number). None leaves a grey click-to-type slot in the Word file; fill the
-# names in here (and rebuild) or type them straight into the document.
-TEAM: list[tuple[str | None, str | None]] = [(AUTHOR, "23FA-040-SE"), (None, None), (None, None), (None, None), (None, None)]
+# The team, in the order printed: (name, roll number).
+TEAM: list[tuple[str, str]] = [
+    (AUTHOR, "23FA-040-SE"),
+    ("Syed Muhammad Saad Hussain", "23FA-051-SE"),
+    ("Muhammad Ahmed", "23FA-052-SE"),
+    ("Syed Muhammad Haider Ali Naqvi", "23SP-032-SE"),
+    ("Muhammad Suhaib", "23SP-111-CS"),
+]
 # GitHub link printed in the Implementation subsection; None leaves it out.
 REPOSITORY_URL: str | None = "https://github.com/hasanwebpro/AI-Text-Analyzer"
 
@@ -76,13 +81,13 @@ REFERENCES = {
     "castro": "J. Castro, D. Gómez, and J. Tejada, “Polynomial calculation of the Shapley value based on sampling,” *Comput. Oper. Res.*, vol. 36, no. 5, pp. 1726–1730, 2009.",
     "fawcett": "T. Fawcett, “An introduction to ROC analysis,” *Pattern Recognit. Lett.*, vol. 27, no. 8, pp. 861–874, 2006.",
     "efron": "B. Efron, “Bootstrap methods: Another look at the jackknife,” *Ann. Statist.*, vol. 7, no. 1, pp. 1–26, 1979.",
-    "naeini": "M. P. Naeini, G. F. Cooper, and M. Hauskrecht, “Obtaining well calibrated probabilities using Bayesian binning,” in *Proc. 29th AAAI Conf. Artif. Intell.*, 2015.",
+    "naeini": "M. P. Naeini, G. F. Cooper, and M. Hauskrecht, “Obtaining well calibrated probabilities using Bayesian binning,” in *Proc. 29th AAAI Conf. Artif. Intell.*, 2015, pp. 2901–2907.",
     "akaike": "H. Akaike, “A new look at the statistical model identification,” *IEEE Trans. Autom. Control*, vol. 19, no. 6, pp. 716–723, 1974.",
     "schwarz": "G. Schwarz, “Estimating the dimension of a model,” *Ann. Statist.*, vol. 6, no. 2, pp. 461–464, 1978.",
     "brier": "G. W. Brier, “Verification of forecasts expressed in terms of probability,” *Mon. Weather Rev.*, vol. 78, no. 1, pp. 1–3, 1950.",
     "breiman": "L. Breiman, “Random forests,” *Mach. Learn.*, vol. 45, no. 1, pp. 5–32, 2001.",
     "wilson": "E. B. Wilson, “Probable inference, the law of succession, and statistical inference,” *J. Amer. Statist. Assoc.*, vol. 22, no. 158, pp. 209–212, 1927.",
-    "scipy": "P. Virtanen *et al.*, “SciPy 1.0: Fundamental algorithms for scientific computing in Python,” *Nature Methods*, vol. 17, no. 3, pp. 261–272, 2020.",
+    "scipy": "P. Virtanen *et al.*, “SciPy 1.0: Fundamental algorithms for scientific computing in Python,” *Nat. Methods*, vol. 17, no. 3, pp. 261–272, 2020.",
 }
 
 
@@ -605,7 +610,7 @@ def results(paper: Paper, m: dict, example: dict, facts: dict) -> None:
         [["Naive Bayes", str(nb["n_parameters"]), pct(nb["cv_accuracy"]), f"{nb['cv_auc']:.3f}", f"{nb['cv_log_loss']:.3f}", f"{nb['cv_brier']:.3f}"],
          ["Full Gaussian", str(qda["n_parameters"]), pct(qda["cv_accuracy"]), f"{qda['cv_auc']:.3f}", f"{qda['cv_log_loss']:.3f}", f"{qda['cv_brier']:.3f}"],
          ["Boosted trees", f"{trees['n_trees']} trees", pct(trees["cv_accuracy"]), f"{trees['cv_auc']:.3f}", f"{trees['cv_log_loss']:.3f}", f"{trees['cv_brier']:.3f}"]],
-        [0.95, 0.58, 0.55, 0.42, 0.5, 0.42],
+        [0.86, 0.6, 0.67, 0.4, 0.54, 0.42],
         note="Whole texts scored by averaging passage log-odds. The Gaussian models were fitted on one passage per text, the trees "
              "on all passages; each score is for texts unseen during fitting.",
     )
@@ -624,7 +629,7 @@ def results(paper: Paper, m: dict, example: dict, facts: dict) -> None:
          f"{passages['auc']:.3f} ({passages['auc_ci_low']:.3f}–{passages['auc_ci_high']:.3f})"),
     ]
     paper.table("VI", "Results on Held-Out Texts", ["Measure", "Whole texts", "40–60-word passages"],
-                [list(r) for r in measures], [1.48, 0.98, 0.98],
+                [list(r) for r in measures], [1.27, 1.09, 1.09],
                 note="Passage intervals ignore clustering by text, so they are a little narrow.")
 
     before, after = m["calibration"]["test_before"], m["calibration"]["test_after"]
