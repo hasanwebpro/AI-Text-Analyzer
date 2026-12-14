@@ -13,7 +13,7 @@ Project for *Probability and Statistics* ("A Human-vs-AI Writing Score Generator
    - **Show the math behind this score** opens the **Evidence Ledger** (the score built like a bank balance), the **everyday words** that leaned each way, where your text sits on each measurement, and the full statistics (data, tests, Bayes' theorem, model comparison, accuracy per kind of writing, limits);
    - **Save report as PDF** (the browser's print dialog, with a print layout).
 
-**For presenting:** follow the eight-minute [docs/DEMO-SCRIPT.md](docs/DEMO-SCRIPT.md), read [docs/STATISTICS-EXPLAINED.md](docs/STATISTICS-EXPLAINED.md) (every number is real, with answers to common questions) and open the notebook [notebooks/AI_Text_Analyzer_ML_Lifecycle.ipynb](notebooks/AI_Text_Analyzer_ML_Lifecycle.ipynb) in Anaconda: one section per machine-learning lifecycle stage, each saying what is done, why, and where probability or statistics appears. It uses the same tested code as the app and checks that it reproduces the app's saved model.
+**Want to learn how it works?** Read [docs/GUIDE.md](docs/GUIDE.md): the statistics in plain words, with real numbers. The slides are in [docs/slides](docs/slides/AI_Text_Analyzer_Slides.pptx), and the notebook [notebooks/AI_Text_Analyzer_ML_Lifecycle.ipynb](notebooks/AI_Text_Analyzer_ML_Lifecycle.ipynb) runs the same tested code stage by stage in Anaconda.
 
 ## Research paper
 
@@ -100,32 +100,21 @@ Trained on 25,756 texts from nine kinds of writing (academic abstracts; ChatGPT-
 | A kind of writing the model **never studied** (balanced accuracy) | **68.4%** on average over the nine kinds (85.9% when each was studied); 48.1% for abstracts, a coin toss |
 | Calibration | expected calibration error 0.011 |
 
-What to take from it: the tool works well on writing like the study texts and loses much of its accuracy on writing that is unlike them (emails, chat messages and social posts were not studied, and AI text from later models or edited by a person is likely to be missed). About 1 human text in 8 is wrongly flagged, and formal human writing such as student essays and encyclopedia prose is flagged most often. Adding essays, news and stories from newer models helped with modern AI text but lowered the headline accuracy, because those kinds are harder: the honest number is the lower one. In an informal check with 8 short texts that an AI assistant wrote in everyday formats, the average chance of AI rose from 41% to 60%: 2 are now clearly caught, 5 sit in "can't tell" and a first-person email is still called human. The first version reported over 98%, but most of that was a **length confound** (human abstracts average 285 words, AI abstracts 47); controlling for length and widening the data gave the honest figures above. The score is an estimate, never proof, and must not be used alone to accuse anyone. Details in [docs/STATISTICS-EXPLAINED.md](docs/STATISTICS-EXPLAINED.md).
+What to take from it: the tool works well on writing like the study texts and loses much of its accuracy on writing that is unlike them (emails, chat messages and social posts were not studied, and AI text from later models or edited by a person is likely to be missed). About 1 human text in 8 is wrongly flagged, and formal human writing such as student essays and encyclopedia prose is flagged most often. Adding essays, news and stories from newer models helped with modern AI text but lowered the headline accuracy, because those kinds are harder: the honest number is the lower one. In an informal check with 8 short AI-written texts in everyday formats, the average chance of AI rose from 41% to 60%: 2 are now clearly caught, 5 sit in "can't tell" and a first-person email is still called human. The first version reported over 98%, but most of that was a **length confound** (human abstracts average 285 words, AI abstracts 47); controlling for length and widening the data gave the honest figures above. The score is an estimate, never proof, and must not be used alone to accuse anyone. Details in [docs/GUIDE.md](docs/GUIDE.md).
 
 ## Project layout
 
-The backend folders follow the machine-learning lifecycle, so you can read them in order. For presenting the code and the course concepts, see [docs/PPT-GUIDE.md](docs/PPT-GUIDE.md).
-
 ```
-backend/
-  app/
-    preprocessing/   1. data: read the three datasets and clean them
-    features/        2. features: text -> passages -> 18 measurements (catalog.py lists them all)
-    analysis/        3. statistics: describe, Welch test, effect size, Holm, Bayes, distribution fits, simulations
-    classifiers/     4. models: Naive Bayes, full-covariance Gaussian, boosted trees + Shapley values
-    evaluation/      5. evaluation: confusion matrix, ROC/AUC, calibration
-    training/        runs steps 1 to 5 in order and saves the model
-    inference/       6. prediction: score one new text and explain it
-    services/        analyze a text, read PDF/Word files, load the model
-    api/             Flask routes, request validation, RFC 9457 errors, security middleware
-  scripts/train.py   command-line training
-  models/            model.json (every statistic the app shows, human-readable) + model.joblib (the trees)
+backend/     Python: the statistics, the model and the web server
+  app/       folders in working order: preprocessing, features, analysis,
+             classifiers, evaluation, training, inference, services, api
+  models/    the trained model (model.json is readable, model.joblib holds the trees)
+  scripts/   train.py
   tests/
-frontend/            React 18 + Vite, Material Design, hand-drawn SVG charts (one page); code map in frontend/src/README.md
-notebooks/           the ML-lifecycle notebook (runs in Anaconda)
-docs/                PPT-GUIDE.md, STATISTICS-EXPLAINED.md and DEMO-SCRIPT.md (the last two generated from the model by
-                     generate_explainer.py), ARCHITECTURE.md (with the decisions), API.md
-docs/report/         the IEEE-style research report (.docx and .pdf); rebuild with make_figures.py, then build_report.py
+frontend/    the web page (React)
+notebooks/   the same steps shown one by one, with outputs
+docs/        GUIDE.md, slides/, report/, ARCHITECTURE.md, API.md
+run.bat      starts the app
 ```
 
 ## Security and privacy notes

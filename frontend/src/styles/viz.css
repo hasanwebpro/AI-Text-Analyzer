@@ -110,7 +110,7 @@
   .ledger-label { grid-column: 1 / -1; }
   .ledger-track { grid-column: 1; }
   .ledger-axis-track { grid-column: 1; }
-  .meter-value { font-size: 2.75rem; }
+
 }
 
 /* ---- effect sizes within each kind of writing ---- */

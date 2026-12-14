@@ -22,7 +22,7 @@ export function realReport() {
     .sort((a, b) => b.evidence - a.evidence);
   const half = Math.ceil(names.length / 2);
   const report = { ...artifact };
-  for (const internal of ["word_model", "word_evidence", "reference_samples"]) delete report[internal];
+  for (const internal of ["word_model", "word_evidence"]) delete report[internal];
   return {
     ...report,
     features: names.map((name) => ({ name, label: `Label ${name}`, unit: "units", formula: `formula for ${name}`, idea: `How ${name} differs.`, family: names.indexOf(name) < half ? "one" : "two" })),

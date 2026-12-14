@@ -284,10 +284,7 @@ def test_single_feature_bayes_posterior_equals_direct_counting(artifact):
     assert checked >= 6
 
 
-def test_reference_samples_are_bounded_and_the_word_tables_round_trip(artifact):
-    for f in FEATURE_NAMES:
-        for g in ("human", "ai"):
-            assert 1 <= len(artifact["reference_samples"][f][g]) <= 500
+def test_the_word_tables_round_trip(artifact):
     assert WordModel.from_dict(artifact["word_model"]).surprisal(["the"]) > 0
     evidence = WordEvidence.from_dict(artifact["word_evidence"])
     assert len(evidence.vocabulary) > 0 and artifact["word_evidence"]["min_share"] == 0.02

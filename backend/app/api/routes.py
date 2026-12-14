@@ -8,17 +8,9 @@ from __future__ import annotations
 
 from flask import Blueprint, current_app, jsonify, request
 
-from app.analysis.bayes import bayes_posterior
-from app.analysis.simulation import simulate_power, simulate_sampling_distribution
 from app.api.errors import Problem, validation_problem
-from app.api.schemas import (
-    parse_analysis_request,
-    parse_bayes_request,
-    parse_power_request,
-    parse_sampling_request,
-    read_json_object,
-)
-from app.features.text_features import FEATURE_NAMES, TextTooShortError, tokenize_words
+from app.api.schemas import parse_analysis_request, read_json_object
+from app.features.text_features import TextTooShortError, tokenize_words
 from app.services.analyzer import TextTooLongError
 from app.services.extraction import UnreadableDocumentError, UnsupportedFileError, extract_document
 
@@ -72,41 +64,6 @@ def create_analysis():
     # Log sizes only: submitted text can be a student's private work and is never written to logs.
     current_app.logger.info("analysis words=%d p_ai=%.3f", result["word_count"], result["score"]["probability_ai"])
     return jsonify(result)
-
-
-@api.post("/bayes-calculations")
-def create_bayes_calculation():
-    """The Bayes lab: P(A | F) from three probabilities."""
-    p_f_a, p_f_not_a, prior = parse_bayes_request(read_json_object())
-    try:
-        return jsonify(bayes_posterior(p_f_a, p_f_not_a, prior).to_dict())
-    except ValueError as exc:
-        raise validation_problem("p_f_given_a", str(exc)) from exc
-
-
-def _run_simulation(function, **kwargs):
-    """Simulations check their own ranges; surface a range error as a normal validation problem."""
-    try:
-        return function(**kwargs)
-    except ValueError as exc:
-        raise validation_problem(str(exc).split()[0], str(exc)) from exc
-
-
-@api.post("/simulations/power")
-def create_power_simulation():
-    """The p-value and power lab, answered by simulation."""
-    params = parse_power_request(read_json_object())
-    return jsonify(_run_simulation(simulate_power, **params))
-
-
-@api.post("/simulations/sampling-distributions")
-def create_sampling_distribution():
-    """The central limit theorem lab: means of many samples of real measurement values."""
-    params = parse_sampling_request(read_json_object(), FEATURE_NAMES)
-    _require_model()
-    values = _state()["store"].reference_samples(params["feature"], params["group"])
-    result = _run_simulation(simulate_sampling_distribution, values=values, n=params["n"], trials=params["trials"], seed=params["seed"])
-    return jsonify({**result, "feature": params["feature"], "group": params["group"]})
 
 
 _MULTIPART_OVERHEAD = 65_536  # form boundaries and headers around the file bytes

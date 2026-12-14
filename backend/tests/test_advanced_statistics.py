@@ -1,4 +1,4 @@
-"""Distribution fits, multivariate Gaussian, calibration, ROC/AUC, Holm correction and simulations."""
+"""Distribution fits, multivariate Gaussian, calibration, ROC/AUC, Holm correction."""
 
 import math
 
@@ -7,19 +7,11 @@ import pytest
 from scipy import stats as sp
 
 from app.analysis.distributions import best_fit, fit_family, prepare_proportion
-from app.analysis.multiple_testing import bonferroni, holm
-from app.analysis.simulation import simulate_power, simulate_sampling_distribution
+from app.analysis.multiple_testing import holm
 from app.classifiers.gaussian_qda import GaussianQDA
 from app.classifiers.naive_bayes import GaussianNaiveBayes
 from app.evaluation.calibration import PlattCalibrator, brier_score, expected_calibration_error, log_loss, reliability_bins
 from app.evaluation.metrics import auc, bootstrap_interval, roc_curve
-
-
-def test_sampling_distribution_of_a_constant_measurement_has_zero_skew_not_nan():
-    # a measurement that never varies in a group (for example no contractions at all) must not put NaN into the JSON the browser reads
-    result = simulate_sampling_distribution(np.full(40, 0.0), n=10, trials=200, seed=1)
-    assert result["skewness_of_values"] == 0.0 and result["skewness_of_means"] == 0.0
-    assert all(math.isfinite(v) for v in (result["sd_of_means"], result["theoretical_se"], result["mean_of_means"]))
 
 
 # ---------------------------------------------------------------- distribution fits
@@ -212,57 +204,3 @@ def test_bootstrap_interval_brackets_the_estimate_and_is_reproducible():
 # ---------------------------------------------------------------- multiple testing
 def test_holm_adjustment_known_example():
     assert holm([0.01, 0.04, 0.03, 0.005]) == pytest.approx([0.03, 0.06, 0.06, 0.02])
-
-
-def test_bonferroni_multiplies_by_the_number_of_tests_and_caps_at_one():
-    assert bonferroni([0.01, 0.4]) == pytest.approx([0.02, 0.8])
-    assert bonferroni([0.6, 0.7]) == pytest.approx([1.0, 1.0])
-
-
-def test_holm_is_never_larger_than_bonferroni():
-    p = [0.001, 0.01, 0.02, 0.2]
-    assert all(h <= b + 1e-12 for h, b in zip(holm(p), bonferroni(p), strict=True))
-
-
-# ---------------------------------------------------------------- simulations (the Labs page)
-def test_type_one_error_rate_is_about_alpha_when_there_is_no_effect():
-    r = simulate_power(effect_size=0.0, n_per_group=30, alpha=0.05, trials=2000, seed=1)
-    assert r["empirical_power"] == pytest.approx(0.05, abs=0.025)
-
-
-def test_power_matches_the_analytic_value_and_grows_with_n():
-    small = simulate_power(0.5, 20, 0.05, 2000, seed=2)
-    large = simulate_power(0.5, 100, 0.05, 2000, seed=2)
-    assert small["empirical_power"] == pytest.approx(small["analytic_power"], abs=0.05)
-    assert large["empirical_power"] > small["empirical_power"]
-    assert large["analytic_power"] == pytest.approx(0.94, abs=0.03)  # textbook: d = 0.5, n = 100 per group
-
-
-def test_p_value_histogram_sums_to_the_number_of_trials():
-    r = simulate_power(0.3, 40, 0.05, 1000, seed=3)
-    assert sum(r["p_value_histogram"]["counts"]) == 1000
-
-
-def test_power_simulation_is_reproducible_and_validates_its_inputs():
-    assert simulate_power(0.4, 30, 0.05, 500, seed=9) == simulate_power(0.4, 30, 0.05, 500, seed=9)
-    for bad in ({"effect_size": 9.0}, {"n_per_group": 1}, {"n_per_group": 10_000}, {"alpha": 0.9}, {"trials": 10**6}):
-        kwargs = {"effect_size": 0.5, "n_per_group": 20, "alpha": 0.05, "trials": 100, "seed": 1, **bad}
-        with pytest.raises(ValueError):
-            simulate_power(**kwargs)
-
-
-def test_sampling_distribution_of_the_mean_shrinks_like_sigma_over_root_n():
-    values = np.random.default_rng(13).lognormal(0, 0.9, 2000)  # strongly skewed on purpose
-    r = simulate_sampling_distribution(values, n=40, trials=2000, seed=4)
-    assert r["sd_of_means"] == pytest.approx(r["theoretical_se"], rel=0.1)
-    assert abs(r["skewness_of_means"]) < abs(r["skewness_of_values"])  # the central limit theorem at work
-
-
-def test_sampling_distribution_validates_and_bins_all_means():
-    values = np.arange(100, dtype=float)
-    r = simulate_sampling_distribution(values, n=10, trials=500, seed=1)
-    assert sum(r["histogram"]["counts"]) == 500
-    with pytest.raises(ValueError):
-        simulate_sampling_distribution(values, n=0, trials=100, seed=1)
-    with pytest.raises(ValueError):
-        simulate_sampling_distribution(values, n=10, trials=10**6, seed=1)

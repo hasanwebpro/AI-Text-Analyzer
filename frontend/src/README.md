@@ -9,7 +9,7 @@ src/
 ├── flow/               the state machine: input -> processing -> results (useAnalysisFlow.js)
 ├── results/            the parts of a result: verdict, gauge, highlighted text, evidence ledger, words, measurements
 ├── method/             "How it works": one file per chapter (data, features, compare, tests, Bayes, models, accuracy, limits)
-├── charts/             hand-drawn SVG charts (histograms, box plots, ROC, calibration, effect grid)
+├── charts/             hand-drawn SVG charts (box plots, distributions, ROC, calibration, effect grid)
 ├── components/         shared building blocks (header, callouts, spinner, colour key, error boundary, fold-away section)
 ├── lib/                small helpers with unit tests (formatting, chart maths, takeaway sentences, button ripple)
 ├── api/                talks to the Flask server (client.js) and shares the model report (ModelContext.jsx)

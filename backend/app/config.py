@@ -19,7 +19,7 @@ class Settings:
     model_path: Path = BACKEND_ROOT / "models" / "model.json"
     # Browser origins allowed to call the API (the Vite dev server by default).
     cors_origins: tuple[str, ...] = ("http://localhost:5173", "http://127.0.0.1:5173")
-    # Per client address; 0 disables. Sized so dragging a Bayes-lab slider (about 4 requests/second) cannot trip it.
+    # Per client address; 0 disables. Generous for one person using the page.
     rate_limit_per_minute: int = 300
     max_text_chars: int = 100_000  # about 16,000 words
     max_content_length: int = 400_000  # bytes for JSON requests; larger bodies are refused with 413

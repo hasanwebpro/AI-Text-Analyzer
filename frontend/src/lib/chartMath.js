@@ -13,13 +13,6 @@ export function binCenters(edges) {
   return edges.slice(0, -1).map((edge, i) => (edge + edges[i + 1]) / 2);
 }
 
-/** Point on a half-circle gauge for a probability: 0 is the left end, 0.5 the top, 1 the right end. */
-export function gaugePoint(probability, cx, cy, radius) {
-  const p = Math.min(1, Math.max(0, probability));
-  const angle = Math.PI * (1 - p);
-  return [cx + radius * Math.cos(angle), cy - radius * Math.sin(angle)];
-}
-
 /** 3-point moving average: smooths histogram bars into a readable density curve (ends keep their own weight). */
 export function smooth3(values) {
   return values.map((v, i) => {

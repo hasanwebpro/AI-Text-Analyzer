@@ -10,7 +10,6 @@ import json
 from pathlib import Path
 from typing import Any
 
-import numpy as np
 import sklearn
 
 from app.classifiers.boosted_trees import BoostedModel
@@ -24,10 +23,10 @@ from app.model_files import SCHEMA_VERSION, boosted_model_path
 
 _REQUIRED_KEYS = (
     "model", "boosted", "settings", "split", "calibration", "word_model", "word_evidence", "descriptive", "histograms", "hypothesis_tests",
-    "model_comparison", "distribution_fits", "evaluation", "importance", "reference_samples",
+    "model_comparison", "distribution_fits", "evaluation", "importance",
 )
-# Needed to score texts or run simulations, but far too big to send to the browser.
-_INTERNAL_KEYS = ("word_model", "word_evidence", "reference_samples")
+# Needed to score texts, but far too big to send to the browser.
+_INTERNAL_KEYS = ("word_model", "word_evidence")
 
 
 class ModelNotAvailableError(RuntimeError):
@@ -85,10 +84,6 @@ class ModelStore:
             raise ModelNotAvailableError(f"The boosted model file is missing: {sidecar}. Run scripts/train.py again.") from exc
         except (KeyError, TypeError, ValueError, OSError, EOFError, AttributeError, ImportError) as exc:
             raise ModelNotAvailableError("Model file content is invalid.") from exc
-
-    def reference_samples(self, feature: str, group: str) -> np.ndarray:
-        """Saved values of one measurement for one group (for the sampling lab)."""
-        return np.asarray(self.artifact["reference_samples"][feature][group], dtype=float)
 
     def report(self) -> dict[str, Any]:
         """Everything the page's statistics sections need: the artifact (minus bulky internals) plus feature descriptions."""

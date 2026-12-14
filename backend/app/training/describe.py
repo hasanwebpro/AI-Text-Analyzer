@@ -26,7 +26,6 @@ from app.features.text_features import FEATURE_NAMES
 from app.training.study_set import StudyPassages
 
 HISTOGRAM_BINS = 24
-REFERENCE_SAMPLE_SIZE = 500
 GROUPS = ("human", "ai")  # label 0 = human, label 1 = AI
 
 
@@ -174,17 +173,4 @@ def length_confound(
             for kind in kind_names
         } if len(kind_names) > 1 else {},
         "correlation_with_word_count": {n: _correlation(x[:, j], passage_wc) for j, n in enumerate(FEATURE_NAMES)},
-    }
-
-
-def reference_samples(train_x: Mapping[str, Mapping[str, np.ndarray]], seed: int) -> dict[str, Any]:
-    """A few hundred real values per measurement and group, for the central-limit-theorem lab in the app."""
-    return {
-        n: {
-            g: np.round(
-                np.random.default_rng(seed + 2).choice(train_x[n][g], size=min(REFERENCE_SAMPLE_SIZE, len(train_x[n][g])), replace=False), 4
-            ).tolist()
-            for g in GROUPS
-        }
-        for n in FEATURE_NAMES
     }

@@ -55,11 +55,6 @@ def test_analysis_accepts_prior_override(client, ai_like_text):
     assert r.status_code == 200 and r.get_json()["explanation"]["prior_ai"] == 0.2
 
 
-def test_bayes_calculation_matches_the_proposal_example(client):
-    r = client.post("/api/v1/bayes-calculations", json={"p_f_given_a": 0.7, "p_f_given_not_a": 0.3, "prior_a": 0.5})
-    assert r.status_code == 200 and r.get_json()["posterior"] == pytest.approx(0.7)
-
-
 # ---------------------------------------------------------------- validation errors (RFC 9457)
 def test_missing_text_field(client):
     body = _assert_problem(_post(client, {}), 422, "/validation-error")
@@ -99,17 +94,6 @@ def test_wrong_content_type(client):
 def test_oversized_body_is_refused(client):
     r = client.post("/api/v1/analyses", data='{"text": "' + "a" * 500_000 + '"}', content_type="application/json")
     _assert_problem(r, 413, "/payload-too-large")
-
-
-def test_bayes_probabilities_are_validated(client):
-    r = client.post("/api/v1/bayes-calculations", json={"p_f_given_a": 2, "p_f_given_not_a": 0.3, "prior_a": 0.5})
-    body = _assert_problem(r, 422, "/validation-error")
-    assert body["errors"][0]["field"] == "p_f_given_a"
-
-
-def test_bayes_impossible_event_is_a_422(client):
-    r = client.post("/api/v1/bayes-calculations", json={"p_f_given_a": 0, "p_f_given_not_a": 0, "prior_a": 0.5})
-    _assert_problem(r, 422, "/validation-error")
 
 
 def test_unknown_route_and_wrong_method_use_problem_json(client):
@@ -166,10 +150,10 @@ def test_xss_payload_in_text_is_never_reflected(client):
     assert r.status_code == 200 and b"<script>" not in r.data
 
 
-# ---------------------------------------------------------------- the model report and the simulations (Labs)
+# ---------------------------------------------------------------- the model report
 def test_model_report_leaves_out_bulky_internals(client):
     body = client.get("/api/v1/model").get_json()
-    assert "word_model" not in body and "reference_samples" not in body and "word_evidence" not in body
+    assert "word_model" not in body and "word_evidence" not in body
     assert {"calibration", "model_comparison", "distribution_fits", "importance"} <= body.keys()
 
 
@@ -177,38 +161,6 @@ def test_analysis_response_has_passage_offsets_and_reliability(client, ai_like_t
     body = _post(client, {"text": ai_like_text}).get_json()
     assert body["passages"] and "reliability" in body and "calibrated_log_odds" in body["explanation"]
     assert "baseline_log_odds" in body["explanation"] and "evidence" in body["passages"][0] and "words" in body
-
-
-def test_power_simulation(client):
-    r = client.post("/api/v1/simulations/power", json={"effect_size": 0.5, "n_per_group": 50, "trials": 400, "seed": 3})
-    body = r.get_json()
-    assert r.status_code == 200 and 0 <= body["empirical_power"] <= 1 and body["analytic_power"] == pytest.approx(0.70, abs=0.05)
-    assert r.get_json() == client.post("/api/v1/simulations/power", json={"effect_size": 0.5, "n_per_group": 50, "trials": 400, "seed": 3}).get_json()
-
-
-@pytest.mark.parametrize("bad", [{"effect_size": 9}, {"effect_size": "big"}, {"n_per_group": 1}, {"n_per_group": 99999}, {"trials": 10**6}, {"alpha": 0.9}])
-def test_power_simulation_validates_inputs(client, bad):
-    payload = {"effect_size": 0.5, "n_per_group": 50, "trials": 200, **bad}
-    _assert_problem(client.post("/api/v1/simulations/power", json=payload), 422, "/validation-error")
-
-
-def test_sampling_distribution_uses_real_reference_values(client):
-    r = client.post("/api/v1/simulations/sampling-distributions", json={"feature": "avg_sentence_length", "group": "human", "n": 30, "trials": 400, "seed": 1})
-    body = r.get_json()
-    assert r.status_code == 200 and sum(body["histogram"]["counts"]) == 400
-    assert body["sd_of_means"] == pytest.approx(body["theoretical_se"], rel=0.25)
-
-
-@pytest.mark.parametrize("bad", [{"feature": "nope"}, {"group": "robots"}, {"n": 0}, {"n": "ten"}, {"trials": 10**6}])
-def test_sampling_distribution_validates_inputs(client, bad):
-    payload = {"feature": "avg_sentence_length", "group": "ai", "n": 20, "trials": 100, **bad}
-    _assert_problem(client.post("/api/v1/simulations/sampling-distributions", json=payload), 422, "/validation-error")
-
-
-def test_simulations_need_no_text_but_sampling_needs_the_model(tmp_path):
-    c = create_app(Settings(model_path=tmp_path / "none.json")).test_client()
-    assert c.post("/api/v1/simulations/power", json={"effect_size": 0.5, "n_per_group": 20, "trials": 100}).status_code == 200
-    _assert_problem(c.post("/api/v1/simulations/sampling-distributions", json={"feature": "avg_sentence_length", "group": "ai", "n": 5, "trials": 50}), 503, "/model-unavailable")
 
 
 # ---------------------------------------------------------------- file upload (PDF and Word)

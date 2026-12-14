@@ -35,7 +35,7 @@ graph TD
 4. **`app/api/`**: HTTP only: validation, errors, security headers. No statistics here.
 5. **`frontend/`**: one page with three screens (input, processing, results) driven by a small state machine (`useAnalysisFlow`). Presentation only. It shows numbers computed by the backend and does not re-implement the model. The only client-side arithmetic is drawing helpers (scales, ranking, folding small bars into one).
 
-`app/model_files.py` is the one agreement between training (which writes the model) and the services (which read it): the schema version and where the trees are saved. The folder-by-folder map is [backend/app/README.md](../backend/app/README.md) and [frontend/src/README.md](../frontend/src/README.md); where each design principle (SOLID) is applied is in [PPT-GUIDE.md](PPT-GUIDE.md).
+`app/model_files.py` is the one agreement between training (which writes the model) and the services (which read it): the schema version and where the trees are saved. The folder-by-folder map is [backend/app/README.md](../backend/app/README.md) and [frontend/src/README.md](../frontend/src/README.md); design principles (SOLID) are marked with `SOLID:` comments in the code.
 
 ## Decisions
 

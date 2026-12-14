@@ -1,40 +1,5 @@
 /** STATS: histogram with a fitted curve, ROC curve and calibration (reliability) diagram, drawn by hand in SVG. */
-import { binCenters, linearScale, niceTicks } from "../lib/chartMath.js";
-
-const W = 360;
-const H = 220;
-
-/** Bars from histogram edges and counts, with an optional overlaid curve and vertical reference lines. */
-export function Histogram({ edges, counts, curve, marks = [], label, xFormat = (v) => v }) {
-  const pad = { l: 8, r: 8, t: 14, b: 26 };
-  const x = linearScale([edges[0], edges[edges.length - 1]], [pad.l, W - pad.r]);
-  const centers = binCenters(edges);
-  const curveValues = curve ? centers.map(curve) : [];
-  const top = Math.max(...counts, ...curveValues, 1) * 1.1;
-  const y = linearScale([0, top], [H - pad.b, pad.t]);
-  const ticks = niceTicks(edges[0], edges[edges.length - 1], 5).filter((t) => t >= edges[0] && t <= edges[edges.length - 1]);
-
-  return (
-    <svg className="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label}>
-      {counts.map((c, i) => (
-        <rect key={edges[i]} x={x(edges[i]) + 0.5} y={y(c)} width={Math.max(x(edges[i + 1]) - x(edges[i]) - 1, 0.5)} height={H - pad.b - y(c)} className="bar" rx="1.5" />
-      ))}
-      {curve ? (
-        <path className="curve" d={centers.map((c, i) => `${i === 0 ? "M" : "L"} ${x(c).toFixed(1)} ${y(curveValues[i]).toFixed(1)}`).join(" ")} />
-      ) : null}
-      <line x1={pad.l} x2={W - pad.r} y1={H - pad.b} y2={H - pad.b} className="axis" />
-      {ticks.map((t) => (
-        <text key={t} x={x(t)} y={H - 8} textAnchor="middle" className="tick">{xFormat(t)}</text>
-      ))}
-      {marks.map((m) => (
-        <g key={m.label}>
-          <line x1={x(m.at)} x2={x(m.at)} y1={pad.t - 4} y2={H - pad.b} className="mark" />
-          <text x={x(m.at) + 4} y={pad.t + 4} className="tick">{m.label}</text>
-        </g>
-      ))}
-    </svg>
-  );
-}
+import { linearScale } from "../lib/chartMath.js";
 
 const S = 260;
 const M = 34;

@@ -1,19 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { binCenters, gaugePoint, linearScale, logOddsToProbability, niceTicks, smooth3, ledgerSteps } from "./chartMath.js";
-
-describe("gaugePoint", () => {
-  it("puts 0% on the left end, 50% at the top, 100% on the right end of the half circle", () => {
-    const [lx, ly] = gaugePoint(0, 100, 100, 100);
-    expect([Math.round(lx), Math.round(ly)]).toEqual([0, 100]);
-    const [tx, ty] = gaugePoint(0.5, 100, 100, 100);
-    expect([Math.round(tx), Math.round(ty)]).toEqual([100, 0]);
-    const [rx, ry] = gaugePoint(1, 100, 100, 100);
-    expect([Math.round(rx), Math.round(ry)]).toEqual([200, 100]);
-  });
-  it("clamps out-of-range probabilities", () => {
-    expect(gaugePoint(2, 50, 50, 50)).toEqual(gaugePoint(1, 50, 50, 50));
-  });
-});
+import { binCenters, linearScale, logOddsToProbability, niceTicks, smooth3, ledgerSteps } from "./chartMath.js";
 
 describe("smooth3", () => {
   it("averages each value with its neighbours", () => expect(smooth3([0, 4, 0])).toEqual([1, 2, 1]));

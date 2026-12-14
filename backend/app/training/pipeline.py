@@ -175,6 +175,5 @@ def train_with_model(
         "importance": permutation_importance(boosted, band_x, band_y, seed + 3),
         "length_confound": eda.length_confound(x, y, passage_wc, passages, study_kinds, kind_names),
         "independence_check": eda.independence_check(by_group),
-        "reference_samples": eda.reference_samples(train_x, seed),
     }
     return artifact, boosted

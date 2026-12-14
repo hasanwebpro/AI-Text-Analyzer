@@ -217,7 +217,7 @@ def test_model_store_rejects_unknown_schema_version(tmp_path, model_file):
 
 def test_the_public_report_leaves_out_the_bulky_internals(model_file):
     report = ModelStore.load(model_file).report()
-    assert "word_model" not in report and "reference_samples" not in report and "word_evidence" not in report
+    assert "word_model" not in report and "word_evidence" not in report
     assert len(report["features"]) == len(FEATURE_NAMES) and all("family" in f for f in report["features"])
     assert [f["key"] for f in report["feature_families"]] == ["shape", "words", "specifics", "voice", "punctuation"]
 

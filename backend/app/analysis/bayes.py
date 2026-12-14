@@ -3,7 +3,7 @@
     P(A | F) = P(F | A) * P(A) / P(F)
     P(F)     = P(F | A) * P(A) + P(F | not A) * (1 - P(A))        (law of total probability)
 
-ML STEP: exploratory analysis; also served by the web API (/bayes-calculations).
+ML STEP: exploratory analysis.
 STATS: conditional probability, law of total probability, Bayes' theorem.
 SOLID: Single Responsibility (one theorem, no input/output).
 """

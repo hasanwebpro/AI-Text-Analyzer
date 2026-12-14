@@ -6,7 +6,7 @@ Read the folders in the order of the machine-learning lifecycle. Each one has on
 app/
 ├── preprocessing/   1. Data          collect the three datasets and clean them
 ├── features/        2. Features      text -> passages -> 18 numbers (catalog.py lists all of them)
-├── analysis/        3. Statistics    describe, test (Welch), effect size, Bayes, distributions, sampling
+├── analysis/        3. Statistics    describe, test (Welch), effect size, Bayes, distributions
 ├── classifiers/     4. Models        Naive Bayes, full Gaussian, boosted trees (one shared interface: base.py)
 ├── evaluation/      5. Evaluation    confusion matrix, ROC/AUC, calibration
 ├── training/        1-6 in order     pipeline.py runs every step and saves the model
@@ -30,8 +30,8 @@ app/
 
 ## Finding examples for a presentation
 
-Slide-by-slide notes with real numbers are in [docs/PPT-GUIDE.md](../../docs/PPT-GUIDE.md). Every function and class
-also has a short docstring. Search the code for these tags:
+[docs/GUIDE.md](../../docs/GUIDE.md) explains every statistics idea with real numbers. Every function and class also has a
+short docstring. Search the code for these tags:
 
 | Search for | You find |
 |---|---|
